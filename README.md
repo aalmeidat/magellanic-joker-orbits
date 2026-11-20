@@ -1,0 +1,21 @@
+# Magellanic Joker Orbits
+
+Posterior orbits from [The Joker](https://github.com/adrn/thejoker) for 271 red giants in the Large and Small Magellanic Clouds,
+from APOGEE DR17 radial velocities.
+
+- **Interactive page:** https://aalmeidat.github.io/magellanic-joker-orbits/
+- **How the 271 stars were selected:** https://aalmeidat.github.io/magellanic-joker-orbits/#selection
+
+The stars are those that a hierarchical Joker fit of 4,809 APOGEE giants (log g 0.5–1.5, three [Fe/H] bins, both photometric
+and ASPCAP gravity scales) flags as likely close binaries (ln B_close > 2.3), plus two flagged by a velocity range above 9.49 km/s.
+Each star shows its clean APOGEE visits, the MADGICS velocities of the same visits, Gaia DR3 astrometry (RUWE) and 256 posterior
+orbit draws. They are a detection sample, not a complete census of binaries.
+
+**Status:** preliminary results, not yet published.
+
+**Data and software:** APOGEE DR17 (SDSS-IV; Abdurro'uf et al. 2022), MADGICS velocities (Saydjari et al. 2025), Gaia DR3,
+The Joker (Price-Whelan et al. 2017), Plotly.
+
+**Contents:** `index.html` and `data/` (the page loads Plotly from a CDN; `data/joker_data.js` lets it open straight from disk).
+
+Andres Almeida, University of Virginia.

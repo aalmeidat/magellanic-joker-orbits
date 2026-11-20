@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Joker posterior orbits for 271 APOGEE red giants in the Large and Small Magellanic Clouds.">
+<title>Magellanic Joker Orbits</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: a catalog tool. Summary + P–K overview + sortable star table; a star view (hash route) with the RV curve and posterior panels. */
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --ink: #161a21; --ink2: #5a6271; --line: #dcdfe5; --soft: #eef0f4;
+  --accent: #2e3a55; --lmc: #2a78d6; --smc: #e2622b; --warn: #a15c00; --good: #2f7d4f;
+  --seg1: #2e3a55; --seg1t: #ffffff; --seg2: #5f6d8c; --seg2t: #ffffff; --seg3: #c3cad8; --seg3t: #161a21;
+  --f-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1217; --surface: #161a21; --ink: #e6e9ee; --ink2: #9aa3b2; --line: #2a303a; --soft: #1c2129;
+  --accent: #b7c3dd; --lmc: #5b9cf0; --smc: #f08a55; --warn: #e0a24a; --good: #6cc28f;
+  --seg1: #b7c3dd; --seg1t: #161a21; --seg2: #7f8cab; --seg2t: #161a21; --seg3: #3f4a60; --seg3t: #e6e9ee; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0f1217; --surface: #161a21; --ink: #e6e9ee; --ink2: #9aa3b2; --line: #2a303a; --soft: #1c2129;
+  --accent: #b7c3dd; --lmc: #5b9cf0; --smc: #f08a55; --warn: #e0a24a; --good: #6cc28f;
+  --seg1: #b7c3dd; --seg1t: #161a21; --seg2: #7f8cab; --seg2t: #161a21; --seg3: #3f4a60; --seg3t: #e6e9ee; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 14px; line-height: 1.5; margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 48px; }
+.wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.wrap > *, .stack > * { min-width: 0; max-width: 100%; }
+.stack { display: flex; flex-direction: column; min-width: 0; }
+.starhead > * { min-width: 0; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 600; text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: 1.75rem; line-height: 1.2; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 0.95rem; }
+p { margin: 0; max-width: 72ch; }
+.muted { color: var(--ink2); }
+.mono { font-family: var(--f-mono); font-size: 0.92em; }
+.num { font-variant-numeric: tabular-nums; }
+a { color: inherit; }
+header.top { display: flex; flex-direction: column; gap: 6px; }
+.eyebrow { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink2); font-weight: 600; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 0.9rem; }
+.stats b { font-family: var(--f-display); font-size: 1.05rem; font-weight: 600; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+.panel h2 + p, .panel h3 + p { margin-top: 4px; }
+.plot { width: 100%; min-height: 300px; }
+.plot.tall { min-height: 380px; }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { font: inherit; background: var(--surface); color: var(--ink); border: 0; padding: 6px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--surface); }
+label.chk { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; user-select: none; }
+input[type="search"] { font: inherit; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); min-width: 0; width: 220px; max-width: 100%; }
+button:focus-visible, input:focus-visible, th:focus-visible, tr:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tablebox { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.84rem; }
+th, td { padding: 6px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+th { position: sticky; top: 0; background: var(--soft); font-weight: 600; font-size: 0.76rem; color: var(--ink2); cursor: pointer; user-select: none; }
+th.l, td.l { text-align: left; }
+th[aria-sort="ascending"]::after { content: " ▲"; font-size: 0.7em; }
+th[aria-sort="descending"]::after { content: " ▼"; font-size: 0.7em; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--soft); }
+td { font-variant-numeric: tabular-nums; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.chip { display: inline-block; font-size: 0.72rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink2); }
+.chip.ok { color: var(--good); border-color: currentColor; }
+.chip.warn { color: var(--warn); border-color: currentColor; }
+.chip.lmc { color: var(--lmc); border-color: currentColor; }
+.chip.smc { color: var(--smc); border-color: currentColor; }
+.btn { font: inherit; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.btn:hover { background: var(--soft); }
+.btn[disabled] { opacity: 0.4; cursor: default; }
+.starhead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.starhead h2 { font-family: var(--f-mono); font-weight: 500; font-size: 1.3rem; }
+.navrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 12px; }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+@media (max-width: 520px) { .grid2, .grid3 { grid-template-columns: 1fr; } .grid4 { grid-template-columns: 1fr; } }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 8px 0 0; font-size: 0.86rem; }
+dt { color: var(--ink2); }
+dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
+.notes { display: grid; gap: 8px; font-size: 0.86rem; color: var(--ink2); }
+.notes p { max-width: 95ch; }
+.loading { color: var(--ink2); }
+nav.links { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 0.88rem; }
+nav.links a { color: var(--ink2); text-decoration: none; border-bottom: 1px solid transparent; }
+nav.links a:hover, nav.links a[aria-current="page"] { color: var(--ink); border-bottom-color: currentColor; }
+.prose { display: grid; gap: 10px; }
+.prose p, .prose li { max-width: 80ch; }
+ol.steps { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+ul.ex { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
+ul.ex li { overflow-wrap: anywhere; }
+.why { font-size: 0.88rem; color: var(--ink2); }
+.why b { color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="eyebrow">APOGEE DR17 · LMC and SMC red giants · The Joker, Batch 6</span>
+    <h1>Magellanic Joker Orbits</h1>
+    <nav class="links" aria-label="Pages"><a href="#" id="navList">All stars</a><a href="#selection" id="navSel">How the 271 stars were selected</a></nav>
+    <p class="muted">Posterior orbits for the 271 stars that the hierarchical Joker fit flags on either gravity scale (ln B<sub>close</sub> &gt; 2.3) or that have ΔRV<sub>max</sub> &gt; 9.49 km/s (<a href="#selection">how they were selected</a>). Each star shows its clean APOGEE visits, the MADGICS velocities of the same visits, its Gaia astrometry and 256 posterior draws.</p>
+    <div class="stats" id="stats"><span class="loading">Loading 271 stars…</span></div>
+  </header>
+
+  <section id="listview" class="stack" style="gap:16px">
+    <div class="panel">
+      <h2>Period and amplitude of every star</h2>
+      <p class="muted">Posterior-median period against semi-amplitude. Filled: apparently unimodal period posterior; open: multimodal, where the median is not a unique solution. Click a star to open it.</p>
+      <div id="overview" class="plot tall" role="img" aria-label="Median period against median semi-amplitude for the 271 stars"></div>
+    </div>
+    <div class="controls" role="group" aria-label="Filters">
+      <div class="seg" id="cloudSeg" role="group" aria-label="Cloud">
+        <button type="button" id="cl-all" data-cloud="all" aria-pressed="true">Both Clouds</button>
+        <button type="button" id="cl-lmc" data-cloud="LMC" aria-pressed="false">LMC</button>
+        <button type="button" id="cl-smc" data-cloud="SMC" aria-pressed="false">SMC</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="fAmp"> ΔRVmax &gt; 9.49 km/s</label>
+      <label class="chk"><input type="checkbox" id="fUni"> Apparently unimodal</label>
+      <label class="chk"><input type="checkbox" id="fEss"> ESS &lt; 20</label>
+      <input type="search" id="q" placeholder="Search APOGEE ID or field" aria-label="Search APOGEE ID or field">
+      <span id="count" class="muted num"></span>
+    </div>
+    <div class="tablebox">
+      <table id="tbl">
+        <thead><tr id="thead"></tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="starview" class="stack" style="gap:14px" hidden>
+    <div class="navrow">
+      <button type="button" class="btn" id="back">← All stars</button>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span id="pos" class="muted num"></span>
+        <button type="button" class="btn" id="prev">Previous</button>
+        <button type="button" class="btn" id="next">Next</button>
+      </div>
+    </div>
+    <div class="starhead"><h2 id="sid"></h2><span id="badges" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+    <p class="why" id="selwhy"></p>
+    <div class="grid4" id="props"></div>
+    <div class="panel">
+      <h3>Radial velocities and orbit draws</h3>
+      <p class="muted">APOGEE pipeline velocities (filled, with errors) and MADGICS velocities of the same visits (open). Lines: 30 posterior draws. Click a legend entry to hide it.</p>
+      <div id="pRV" class="plot tall" role="img" aria-label="Radial velocity against time with orbit draws"></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>Phased at the median period</h3><p class="muted" id="phaseNote"></p><div id="pPhase" class="plot" role="img" aria-label="Phased radial velocities"></div></div>
+      <div class="panel"><h3>Period posterior</h3><p class="muted">Histogram of the 256 draws in log P; the dashed line is the star's Roche-limit period.</p><div id="pHist" class="plot" role="img" aria-label="Histogram of posterior periods"></div></div>
+    </div>
+    <div class="grid3">
+      <div class="panel"><h3>Period and eccentricity</h3><div id="pPE" class="plot" role="img" aria-label="Posterior period against eccentricity"></div></div>
+      <div class="panel"><h3>Period and semi-amplitude</h3><div id="pPK" class="plot" role="img" aria-label="Posterior period against semi-amplitude"></div></div>
+      <div class="panel"><h3>Minimum companion mass</h3><div id="pM2" class="plot" role="img" aria-label="Minimum companion mass against period"></div></div>
+    </div>
+    <div class="panel" style="padding:0">
+      <div style="padding:14px 16px 6px"><h3>Visits</h3><p class="muted">Clean visits used by the fit. MADGICS: offset-corrected velocity and its systematic-inclusive error (Saydjari et al. 2025); Δ is MADGICS minus pipeline.</p></div>
+      <div class="tablebox" style="border:0;border-radius:0"><table><thead><tr>
+        <th class="l">MJD</th><th class="l">Field</th><th>Plate</th><th>S/N</th><th>RV (km/s)</th><th>σ</th><th>XCORR RV</th><th>MADGICS RV</th><th>σ</th><th>Δ</th>
+      </tr></thead><tbody id="vbody"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="selview" class="stack" style="gap:14px" hidden>
+    <div class="navrow"><button type="button" class="btn" id="selBack">← All stars</button></div>
+    <div class="panel prose">
+      <h2>How the 271 stars were selected</h2>
+      <p id="selIntro"></p>
+      <ol class="steps" id="selSteps"></ol>
+    </div>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th class="l">Gravity scale</th><th class="l">Cloud</th><th>Cell stars</th><th>ln B &gt; 2.3</th><th>ΔRVmax only</th><th>Flagged</th><th>Share</th><th>Fitted f (B6 · B5)</th><th>Implied close binaries</th></tr></thead>
+        <tbody id="selBody"></tbody>
+      </table>
+    </div>
+    <p class="muted" style="font-size:0.84rem">Table: cell stars on each scale and how many the rule flags. Fitted f: the close-binary fraction (P &lt; 10<sup>4</sup> d) for the Cloud, log g 0.5–1.5 with [Fe/H] pooled, from the Batch 6 full-RV fit and the Batch 5 ΔRV<sub>max</sub> fit; implied close binaries = f × cell stars.</p>
+    <div class="panel">
+      <h3>Every cell star against the two cuts</h3>
+      <p class="muted">ln B<sub>close</sub> (signed log axis) against ΔRV<sub>max</sub> of the clean visits. Gray: not selected; colored: selected on that scale (click to open the star). A star is selected above the dashed horizontal line (ln B = 2.3) or right of the vertical one (9.49 km/s). ΔRV<sub>max</sub> below 0.05 km/s is drawn at 0.05.</p>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>Photometric log g cells</h3><div id="sPhot" class="plot tall" role="img" aria-label="ln B against ΔRVmax for the photometric cells"></div></div>
+      <div class="panel"><h3>ASPCAP log g cells</h3><div id="sAsp" class="plot tall" role="img" aria-label="ln B against ΔRVmax for the ASPCAP cells"></div></div>
+    </div>
+    <div class="grid3">
+      <div class="panel"><h3>Which scale flagged each star</h3><p class="muted">The 271 by Cloud.</p><div id="sVenn" class="plot" role="img" aria-label="Stars flagged on both scales or on one, by Cloud"></div></div>
+      <div class="panel"><h3>Stars selected against the cut</h3><p class="muted">Union over scales, keeping the ΔRV<sub>max</sub> rule.</p><div id="sThr" class="plot" role="img" aria-label="Number of stars selected against the ln B threshold"></div></div>
+      <div class="panel"><h3>Share flagged by time span</h3><p class="muted">All 4,809 cell stars. Bar labels: stars flagged; under each bin: cell stars, LMC · SMC.</p><div id="sSpan" class="plot" role="img" aria-label="Share of cell stars flagged against the time span of their visits"></div></div>
+    </div>
+    <div class="panel prose">
+      <h3>What the sample is not</h3>
+      <p id="selCaveat"></p>
+      <h3>Examples</h3>
+      <ul class="ex" id="selEx"></ul>
+    </div>
+  </section>
+
+  <section class="panel notes" aria-label="Notes">
+    <h3 style="color:var(--ink)">How to read these orbits</h3>
+    <p>The orbit run sampled 2<sup>21</sup> prior draws per star and kept 1,024 posterior draws; this page shows 256 of them. Priors: Raghavan et al. (2010) log-normal periods from the star's Roche-limit period to 10<sup>5</sup> d, mass ratio uniform in 0.1–1, eccentricity Beta(0.867, 3.03). Noise: the star's cell kernel, a time-correlated jitter of amplitude A and correlation time τ, added to the formal errors. The systemic velocity of each draw is fitted to the visits with that covariance.</p>
+    <p>Two approximations matter most for weakly constrained orbits: the sampler represents each group's fitted jitter-amplitude weights by a zero-centered log-normal of the fitted width, and it combines the close and wide period priors with equal weight. ESS is the importance-sampling effective sample size; values below about 20 mean a few prior draws dominate the posterior. "Apparently unimodal" means the period draws are concentrated enough to be one solution. Because q ≤ 1 is built into the prior, the minimum companion mass cannot exceed the primary's mass; it is not an independent check.</p>
+    <p>Most detected periods and amplitudes (P ≈ 300–2000 d, K ≈ 5–11 km/s) overlap the long-secondary-period variables of luminous red giants; these orbits describe the velocity curves, not the cause of the variation. Gaia RUWE above about 1.4 suggests an astrometric perturbation. MADGICS velocities are shown for comparison; the fits use the pipeline velocities.</p>
+    <p>The 271 are a detection sample, not a complete one: see <a href="#selection">how the sample was made</a>.</p>
+  </section>
+  <footer class="muted" style="font-size:0.82rem">Andres Almeida, University of Virginia. Data: APOGEE DR17 (SDSS-IV), MADGICS velocities (Saydjari et al. 2025), Gaia DR3; orbits with The Joker (Price-Whelan et al. 2017). Preliminary results, not yet published.</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let STARS = [], VIS = {}, ORB = {}, SEL = null, view = [], sortKey = "drv", sortDir = -1, cloud = "all";
+  const fmt = (x, d) => (x === null || x === undefined || !isFinite(x)) ? "—" : Number(x).toFixed(d);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const C = () => ({ bg: css("--surface"), ink: css("--ink"), ink2: css("--ink2"), line: css("--line"), LMC: css("--lmc"), SMC: css("--smc"), warn: css("--warn"),
+    seg: [1, 2, 3].map(k => [css(`--seg${k}`), css(`--seg${k}t`)]) });
+  const lnB = s => Math.max(s.lnB_phot ?? -99, s.lnB_aspcap ?? -99);
+  const lb = b => fmt(b, b !== null && b !== undefined && Math.abs(b - 2.3) < 0.1 ? 2 : 1);   // two decimals near the cut
+
+  const COLS = [
+    ["n", "#", s => s.n, 0], ["id", "APOGEE ID", s => s.id, "l"], ["cloud", "Cloud", s => s.cloud, "l"],
+    ["teff", "Teff (K)", s => fmt(s.teff, 0)], ["feh", "[Fe/H]", s => fmt(s.feh, 2)],
+    ["logg_phot", "log g phot", s => fmt(s.logg_phot, 2)], ["logg_aspcap", "log g ASPCAP", s => fmt(s.logg_aspcap, 2)],
+    ["H", "H", s => fmt(s.H, 2)], ["G", "G", s => fmt(s.G, 2)], ["ruwe", "RUWE", s => fmt(s.ruwe, 2)],
+    ["n_visits", "Visits", s => s.n_visits], ["span", "Span (d)", s => fmt(s.span, 0)], ["drv", "ΔRVmax (km/s)", s => fmt(s.drv, 1)],
+    ["lnB_phot", "ln B phot", s => fmt(s.lnB_phot, 1)], ["lnB_aspcap", "ln B ASPCAP", s => fmt(s.lnB_aspcap, 1)],
+    ["P", "P (d)", s => fmt(s.P[0], 0)], ["K", "K (km/s)", s => fmt(s.K[0], 1)], ["e", "e", s => fmt(s.e[0], 2)],
+    ["M2min", "M2,min (M☉)", s => fmt(s.M2min[0], 2)], ["unimodal", "Unimodal", s => s.unimodal ? "yes" : "—"], ["ess", "ESS", s => fmt(s.ess, 0)]];
+  const keyval = (s, k) => { const v = s[k]; return Array.isArray(v) ? v[0] : (typeof v === "boolean" ? +v : v); };
+
+  // ---------------------------------------------------------------- list view
+  function buildHead() {
+    $("thead").innerHTML = COLS.map(([k, lab, , cls]) => `<th scope="col" tabindex="0" data-k="${k}" class="${cls === "l" ? "l" : ""}" aria-sort="${k === sortKey ? (sortDir > 0 ? "ascending" : "descending") : "none"}">${lab}</th>`).join("");
+    $("thead").querySelectorAll("th").forEach(th => {
+      const go = () => { const k = th.dataset.k; if (k === sortKey) sortDir = -sortDir; else { sortKey = k; sortDir = ["id", "cloud", "n"].includes(k) ? 1 : -1; } buildHead(); renderTable(); };
+      th.addEventListener("click", go); th.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    });
+  }
+  function filtered() {
+    const q = $("q").value.trim().toUpperCase();
+    return STARS.filter(s => (cloud === "all" || s.cloud === cloud) && (!$("fAmp").checked || s.drv > 9.49) && (!$("fUni").checked || s.unimodal)
+      && (!$("fEss").checked || s.ess < 20) && (!q || s.id.toUpperCase().includes(q) || (s.field || "").toUpperCase().includes(q)));
+  }
+  function renderTable() {
+    view = filtered().sort((a, b) => {
+      const x = keyval(a, sortKey), y = keyval(b, sortKey);
+      if (x === null || x === undefined) return 1; if (y === null || y === undefined) return -1;
+      return (x < y ? -1 : x > y ? 1 : 0) * sortDir;
+    });
+    $("tbody").innerHTML = view.map(s => `<tr tabindex="0" data-id="${s.id}">` + COLS.map(([k, , f, cls]) => {
+      let v = f(s);
+      if (k === "cloud") v = `<span class="dot" style="background:var(--${s.cloud.toLowerCase()})"></span>${v}`;
+      if (k === "id") v = `<span class="mono">${v}</span>`;
+      if (k === "ruwe" && s.ruwe > 1.4) v = `<span style="color:var(--warn);font-weight:600">${v}</span>`;
+      if (k === "ess" && s.ess < 20) v = `<span style="color:var(--warn);font-weight:600">${v}</span>`;
+      return `<td class="${cls === "l" ? "l" : ""}">${v}</td>`; }).join("") + "</tr>").join("");
+    $("tbody").querySelectorAll("tr").forEach(tr => {
+      tr.addEventListener("click", () => openStar(tr.dataset.id));
+      tr.addEventListener("keydown", e => { if (e.key === "Enter") openStar(tr.dataset.id); });
+    });
+    $("count").textContent = `${view.length} of ${STARS.length} stars`;
+    drawOverview();
+  }
+  const cfg = { displaylogo: false, responsive: true, modeBarButtonsToRemove: ["toImage", "lasso2d", "select2d", "autoScale2d"] };
+  function baseLayout(extra) {
+    const c = C();
+    return Object.assign({ paper_bgcolor: c.bg, plot_bgcolor: c.bg, font: { family: "Inter, system-ui, sans-serif", size: 12, color: c.ink },
+      margin: { l: 56, r: 14, t: 10, b: 46 }, showlegend: false, hoverlabel: { font: { family: "JetBrains Mono, monospace", size: 11 } } }, extra);
+  }
+  const ax = (title, more) => { const c = C(); return Object.assign({ title: { text: title, standoff: 8 }, gridcolor: c.line, zerolinecolor: c.line, linecolor: c.ink2, mirror: true, ticks: "inside", showline: true }, more || {}); };
+  function drawOverview() {
+    const c = C(); const ids = new Set(view.map(s => s.id));
+    const tr = [];
+    for (const g of ["LMC", "SMC"]) for (const uni of [true, false]) {
+      const ss = STARS.filter(s => s.cloud === g && s.unimodal === uni && ids.has(s.id));
+      tr.push({ type: "scatter", mode: "markers", name: `${g}${uni ? ", unimodal" : ""}`, x: ss.map(s => s.P[0]), y: ss.map(s => s.K[0]), customdata: ss.map(s => s.id),
+        text: ss.map(s => `${s.id}<br>P ${fmt(s.P[0], 0)} d · K ${fmt(s.K[0], 1)} km/s<br>ΔRVmax ${fmt(s.drv, 1)} km/s`), hovertemplate: "%{text}<extra></extra>",
+        marker: { color: uni ? c[g] : "rgba(0,0,0,0)", size: ss.map(s => 6 + Math.min(10, s.drv / 3)), line: { color: c[g], width: 1.4 } } });
+    }
+    Plotly.react("overview", tr, baseLayout({ showlegend: true, legend: { orientation: "h", y: 1.02, yanchor: "bottom", x: 0 }, margin: { l: 56, r: 14, t: 40, b: 46 },
+      xaxis: ax("period P (d), posterior median", { type: "log", tickvals: [30, 100, 300, 1000, 3000, 10000, 30000], ticktext: ["30", "100", "300", "1,000", "3,000", "10,000", "30,000"] }),
+      yaxis: ax("K (km/s), posterior median", { type: "log", tickvals: [2, 3, 5, 10, 20, 30, 50], ticktext: ["2", "3", "5", "10", "20", "30", "50"] }) }), cfg);
+    const el = $("overview"); el.removeAllListeners && el.removeAllListeners("plotly_click");
+    el.on("plotly_click", d => { const id = d.points[0].customdata; if (id) openStar(id); });
+  }
+
+  // ---------------------------------------------------------------- orbits
+  function kepler(t, P, e, w, M0, tref) {
+    let M = 2 * Math.PI * (t - tref) / P - M0; M = ((M % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    let E = e < 0.8 ? M : Math.PI;
+    for (let i = 0; i < 30; i++) { const d = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E)); E -= d; if (Math.abs(d) < 1e-10) break; }
+    const f = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2));
+    return Math.cos(w + f) + e * Math.cos(w);
+  }
+  function m2min(P, K, e, M1) {   // mass function in Msun; solve M2^3 / (M1 + M2)^2 = f
+    const f = 1.0361e-7 * Math.pow(1 - e * e, 1.5) * K * K * K * P; let m = Math.max(0.05, Math.cbrt(f * M1 * M1));
+    for (let i = 0; i < 60; i++) { const g = m * m * m - f * (M1 + m) * (M1 + m), dg = 3 * m * m - 2 * f * (M1 + m); const s = g / dg; m -= s; if (Math.abs(s) < 1e-9) break; }
+    return m;
+  }
+  const JD0 = 2400000.5;
+
+  function openStar(id) { if (location.hash.slice(1) !== id) location.hash = id; else route(); }
+  function route() {
+    const id = decodeURIComponent(location.hash.slice(1)), isSel = id === "selection";
+    const s = isSel ? null : STARS.find(x => x.id === id);
+    $("listview").hidden = !!s || isSel; $("starview").hidden = !s; $("selview").hidden = !isSel;
+    $("navList").toggleAttribute("aria-current", !s && !isSel); $("navSel").toggleAttribute("aria-current", isSel);
+    if ($("navList").hasAttribute("aria-current")) $("navList").setAttribute("aria-current", "page");
+    if (isSel) $("navSel").setAttribute("aria-current", "page");
+    if (isSel) { renderSel(); window.scrollTo({ top: 0 }); }
+    else if (s) { renderStar(s); window.scrollTo({ top: 0 }); }
+    else { renderTable(); }
+  }
+
+  // ---------------------------------------------------------------- how the sample was made
+  const slog = b => Math.sign(b) * Math.log10(1 + Math.abs(b));       // signed log axis for ln B (−4 to 134)
+  const YT = [-3, -1, 0, 1, 2.3, 5, 10, 30, 100];
+  function selWhy(s) {
+    const part = (sc, lab) => { const b = s["lnB_" + sc];
+      if (b === null || b === undefined) return `no ${lab} cell`;
+      if (!s.sel.includes(sc)) return `${lab} ln B = ${lb(b)}, below the cut`;
+      return b > 2.3 ? `${lab} ln B = ${lb(b)} &gt; 2.3` : `${lab} ΔRV<sub>max</sub> = ${fmt(s.drv, 2)} &gt; 9.49 km/s (ln B = ${lb(b)}, below the cut)`; };
+    const on = s.sel.map(x => x === "phot" ? "photometric" : "ASPCAP");
+    return `<b>Selected</b> on the ${on.join(" and ")} scale${on.length > 1 ? "s" : ""}: ${part("phot", "photometric")}; ${part("aspcap", "ASPCAP")}. ` +
+      `The orbit run used the ${s.scale === "phot" ? "photometric" : "ASPCAP"} cell's jitter. <a href="#selection">How the sample was made</a>`;
+  }
+  function renderSel() {
+    const c = C(), T = SEL.text, Q = SEL.scales, G = ["LMC", "SMC"];
+    $("selIntro").innerHTML = T.intro;
+    $("selSteps").innerHTML = T.steps.map(([h, b]) => `<li><b>${h}.</b> ${b}</li>`).join("");
+    $("selCaveat").innerHTML = T.caveat;
+    $("selBody").innerHTML = [["phot", "photometric"], ["aspcap", "ASPCAP"]].map(([sc, lab]) => G.map(g => { const q = Q[sc][g];
+      return `<tr style="cursor:default"><td class="l">${lab}</td><td class="l"><span class="dot" style="background:var(--${g.toLowerCase()})"></span>${g}</td>` +
+        `<td>${q.cells.toLocaleString("en-US")}</td><td>${q.det}</td><td>${q.drv_only}</td><td><b>${q.flagged}</b></td><td>${fmt(100 * q.flagged / q.cells, 1)}%</td>` +
+        `<td>${fmt(q.f_joker[0], 3)} · ${fmt(q.f_trackB[0], 3)}</td><td>${q.exp_joker} · ${q.exp_trackB}</td></tr>`; }).join("")).join("");
+    $("selEx").innerHTML = SEL.examples.map(e => `<li><a class="mono" href="#${e.id}">${e.id}</a> <span class="muted">(${e.cloud})</span>: ${e.why}. ` +
+      `ln B photometric ${e.lnB_phot === null ? "no cell" : lb(e.lnB_phot)}, ASPCAP ${e.lnB_aspcap === null ? "no cell" : lb(e.lnB_aspcap)}; ΔRV<sub>max</sub> ${fmt(e.drv, 1)} km/s.</li>`).join("");
+    const legend = { orientation: "h", y: 1.02, yanchor: "bottom", x: 0 }, top = { l: 56, r: 14, t: 40, b: 46 };
+    const XT = [0.1, 0.3, 1, 3, 10, 30];
+    for (const [el, sc] of [["sPhot", "phot"], ["sAsp", "aspcap"]]) {
+      const P = Q[sc].points, idx = P.b.map((_, k) => k), dx = k => Math.max(P.d[k], 0.05), off = idx.filter(k => P.i[k] === null);
+      const tr = [{ type: "scatter", mode: "markers", name: `not selected (${off.length.toLocaleString("en-US")})`, x: off.map(dx), y: off.map(k => slog(P.b[k])),
+        marker: { size: 4, color: c.ink2, opacity: 0.25 }, hoverinfo: "skip" }];
+      G.forEach((g, gi) => { const on = idx.filter(k => P.i[k] !== null && P.c[k] === gi);
+        tr.push({ type: "scatter", mode: "markers", name: `${g} selected (${on.length})`, x: on.map(dx), y: on.map(k => slog(P.b[k])), customdata: on.map(k => P.i[k]),
+          text: on.map(k => `${P.i[k]}<br>ln B ${lb(P.b[k])} · ΔRVmax ${fmt(P.d[k], 1)} km/s`), hovertemplate: "%{text}<extra></extra>",
+          marker: { size: 6, color: c[g], line: { color: c.bg, width: 0.6 } } }); });
+      Plotly.react(el, tr, baseLayout({ showlegend: true, legend, margin: top,
+        xaxis: ax("ΔRVmax (km/s), clean visits", { type: "log", tickvals: XT, ticktext: XT.map(String), range: [Math.log10(0.04), Math.log10(60)] }),
+        yaxis: ax("ln B close (signed log axis)", { tickvals: YT.map(slog), ticktext: YT.map(String), range: [slog(-4.5), slog(150)] }),
+        shapes: [{ type: "line", xref: "paper", x0: 0, x1: 1, y0: slog(2.3), y1: slog(2.3), line: { color: c.ink, dash: "dash", width: 1 } },
+                 { type: "line", yref: "paper", y0: 0, y1: 1, x0: 9.49, x1: 9.49, line: { color: c.ink, dash: "dash", width: 1 } }] }), cfg);
+      const div = $(el); div.removeAllListeners && div.removeAllListeners("plotly_click");
+      div.on("plotly_click", d => { const id = d.points[0].customdata; if (id) openStar(id); });
+    }
+    const V = SEL.venn;
+    Plotly.react("sVenn", [["both", "both scales"], ["phot", "photometric only"], ["aspcap", "ASPCAP only"]].map(([k, lab], j) => ({
+      type: "bar", orientation: "h", name: lab, y: G, x: G.map(g => V[g][k]), text: G.map(g => V[g][k]), textposition: "inside", insidetextanchor: "middle",
+      textfont: { color: c.seg[j][1] }, marker: { color: c.seg[j][0] }, hovertemplate: `%{y}, ${lab}: %{x}<extra></extra>`, ...(j === 2 ? { textposition: "auto", outsidetextfont: { color: c.ink } } : {}) })),
+      baseLayout({ barmode: "stack", showlegend: true, legend: Object.assign({ traceorder: "normal" }, legend), margin: { l: 46, r: 14, t: 40, b: 46 }, xaxis: ax("stars flagged"), yaxis: ax("", { autorange: "reversed" }) }), cfg);
+    const H = SEL.threshold;
+    Plotly.react("sThr", [...G.map(g => ({ type: "scatter", mode: "lines", name: g, x: H.x, y: H[g], line: { color: c[g], width: 2, shape: "hv" },
+      hovertemplate: `${g}: %{y} stars, ln B &gt; %{x}<extra></extra>` })),
+      { type: "scatter", mode: "lines", name: "both Clouds", x: H.x, y: H.x.map((_, k) => H.LMC[k] + H.SMC[k]), line: { color: c.ink2, width: 1.5, dash: "dot", shape: "hv" },
+        hovertemplate: "both: %{y} stars, ln B &gt; %{x}<extra></extra>" }],
+      baseLayout({ showlegend: true, legend, margin: top, xaxis: ax("ln B close threshold", { range: [0, 20] }), yaxis: ax("stars selected", { rangemode: "tozero" }),
+        shapes: [{ type: "line", yref: "paper", y0: 0, y1: 1, x0: 2.3, x1: 2.3, line: { color: c.ink, dash: "dash", width: 1 } }],
+        annotations: [{ x: 2.3, y: 1, yref: "paper", text: " cut 2.3", showarrow: false, xanchor: "left", yanchor: "top", font: { color: c.ink2, size: 11 } }] }), cfg);
+    const SP = SEL.span;
+    const XL = SP.labels.map((l, k) => `${l}<br><span style="font-size:10px">${SP.LMC.n[k].toLocaleString("en-US")} · ${SP.SMC.n[k].toLocaleString("en-US")}</span>`);
+    Plotly.react("sSpan", G.map(g => ({ type: "bar", name: g, x: XL, y: SP[g].n.map((n, k) => 100 * SP[g].k[k] / n),
+      text: SP[g].k.map(String), textposition: "outside", cliponaxis: false, textfont: { size: 10.5 }, customdata: SP[g].n.map((n, k) => `${SP.labels[k]}: ${SP[g].k[k]} of ${n.toLocaleString("en-US")}`),
+      marker: { color: c[g] }, hovertemplate: `${g}, %{customdata} flagged (%{y:.1f}%)<extra></extra>` })),
+      baseLayout({ barmode: "group", showlegend: true, legend, margin: { l: 56, r: 14, t: 40, b: 60 }, xaxis: ax("time span of the clean visits"), yaxis: ax("cell stars flagged (%)", { range: [0, 14] }) }), cfg);
+  }
+  function badge(txt, cls) { return `<span class="chip ${cls || ""}">${txt}</span>`; }
+  function dl(rows) { return "<dl>" + rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("") + "</dl>"; }
+  const rng3 = v => `${fmt(v[0], v[0] >= 100 ? 0 : 2)} <span class="muted">[${fmt(v[1], v[1] >= 100 ? 0 : 2)}–${fmt(v[2], v[2] >= 100 ? 0 : 2)}]</span>`;
+
+  function renderStar(s) {
+    const c = C(), col = c[s.cloud], o = ORB[s.id], vis = VIS[s.id];
+    const list = view.length ? view : STARS; const i = list.findIndex(x => x.id === s.id);
+    $("pos").textContent = i >= 0 ? `${i + 1} of ${list.length}` : "";
+    $("prev").disabled = i <= 0; $("next").disabled = i < 0 || i >= list.length - 1;
+    $("prev").onclick = () => i > 0 && openStar(list[i - 1].id); $("next").onclick = () => i < list.length - 1 && openStar(list[i + 1].id);
+    $("sid").textContent = s.id;
+    const det = lnB(s) > 2.3;
+    $("badges").innerHTML = badge(s.cloud, s.cloud.toLowerCase()) + badge(`field ${s.field}`) + (det ? badge("close orbit favored", "ok") : badge("not detected")) +
+      (s.drv > 9.49 ? badge("ΔRVmax > 9.49 km/s") : "") + (s.unimodal ? badge("apparently unimodal", "ok") : badge("multimodal period")) +
+      (s.ess < 20 ? badge(`low ESS (${fmt(s.ess, 1)})`, "warn") : "") + (s.ruwe > 1.4 ? badge(`RUWE ${fmt(s.ruwe, 2)}`, "warn") : "");
+    $("selwhy").innerHTML = selWhy(s);
+    const FEH = ["< −1.2", "−1.2 to −0.9", "−0.9 to −0.6"], GB = { lo: "0.5–1", hi: "1–1.5" };
+    $("props").innerHTML = [
+      ["Star", [["RA, Dec", `<span class="num">${fmt(s.ra, 4)}, ${fmt(s.dec, 4)}</span>`], ["Teff", `${fmt(s.teff, 0)} K`], ["[Fe/H]", `${fmt(s.feh, 2)} <span class="muted">(bin ${FEH[s.feh_bin]})</span>`],
+        ["log g photometric", `${fmt(s.logg_phot, 2)}${s.gbin_phot ? ` <span class="muted">(bin ${GB[s.gbin_phot]})</span>` : ""}`],
+        ["log g ASPCAP", `${fmt(s.logg_aspcap, 2)}${s.gbin_aspcap ? ` <span class="muted">(bin ${GB[s.gbin_aspcap]})</span>` : ""}`], ["Isochrone mass", `${fmt(s.M1, 2)} M☉`], ["H, Gaia G", `${fmt(s.H, 2)}, ${fmt(s.G, 2)}`]]],
+      ["Gaia DR3", [["source_id", `<span class="mono" style="font-size:0.78rem">${s.gaia_id ?? "—"}</span>`], ["RUWE", fmt(s.ruwe, 2)], ["Excess noise significance", fmt(s.aen_sig, 1)],
+        ["ipd_frac_multi_peak", fmt(s.ipd_multi, 0)], ["non_single_star", s.nss ?? "—"]]],
+      ["Velocities", [["Clean visits", s.n_visits], ["Span", `${fmt(s.span, 0)} d`], ["ΔRVmax", `${fmt(s.drv, 2)} km/s`], ["ln B, photometric cell", fmt(s.lnB_phot, 1)],
+        ["ln B, ASPCAP cell", fmt(s.lnB_aspcap, 1)], ["ln B, orbit run", fmt(s.lnB_orbit, 1)], ["Jitter A, τ", `${fmt(s.A, 2)} km/s, ${fmt(s.tau, 0)} d`]]],
+      ["Orbit (median [16–84%])", [["Period", `${rng3(s.P)} d`], ["K", `${rng3(s.K)} km/s`], ["e", rng3(s.e)], ["M2,min", `${rng3(s.M2min)} M☉`],
+        ["Share with P < 10⁴ d", fmt(s.P_close, 2)], ["Roche-limit period", `${fmt(s.pcrit, 0)} d`], ["ESS", fmt(s.ess, 1)], ["Kernel from", s.scale === "phot" ? "photometric cell" : "ASPCAP cell"]]]]
+      .map(([h, r]) => `<div class="panel"><h3>${h}</h3>${dl(r)}</div>`).join("");
+
+    // visits table
+    $("vbody").innerHTML = vis.map(v => { const d = (v.mad_rv !== null && v.mad_rv !== undefined) ? v.mad_rv - v.rv : null;
+      return `<tr style="cursor:default"><td class="l num">${v.mjd ?? fmt(v.jd - JD0, 2)}</td><td class="l">${v.field ?? "—"}</td><td>${v.plate ?? "—"}</td><td>${fmt(v.snr, 0)}</td>` +
+        `<td>${fmt(v.rv, 2)}</td><td>${fmt(v.err, 2)}</td><td>${fmt(v.xcorr, 2)}</td><td>${fmt(v.mad_rv, 2)}</td><td>${fmt(v.mad_err, 2)}</td>` +
+        `<td${d !== null && Math.abs(d) > 5 ? ' style="color:var(--warn);font-weight:600"' : ""}>${d === null ? "—" : (d >= 0 ? "+" : "") + d.toFixed(2)}</td></tr>`; }).join("");
+
+    // RV vs time
+    const t = vis.map(v => v.jd), mjd = t.map(x => x - JD0), rv = vis.map(v => v.rv), er = vis.map(v => v.err);
+    const tm = vis.filter(v => v.mad_rv !== null && v.mad_rv !== undefined);
+    const t0 = Math.min(...t), t1 = Math.max(...t), pad = Math.max(20, 0.06 * (t1 - t0));
+    const nd = 30, step = Math.max(1, Math.floor(o.P.length / nd)), Pmin = Math.min(...o.P);
+    const npt = Math.min(5000, Math.max(600, Math.ceil((t1 - t0 + 2 * pad) / Pmin * 60)));
+    const grid = Array.from({ length: npt }, (_, k) => t0 - pad + (t1 - t0 + 2 * pad) * k / (npt - 1));
+    const tr = [];
+    for (let k = 0, n = 0; k < o.P.length && n < nd; k += step, n++) {
+      tr.push({ type: "scatter", mode: "lines", x: grid.map(x => x - JD0), y: grid.map(x => o.v0[k] + o.K[k] * kepler(x, o.P[k], o.e[k], o.w[k], o.M0[k], o.t_ref)),
+        line: { color: col, width: 1 }, opacity: 0.22, hoverinfo: "skip", showlegend: n === 0, name: "orbit draws", legendgroup: "draws" });
+    }
+    tr.push({ type: "scatter", mode: "markers", name: "MADGICS", x: tm.map(v => v.jd - JD0), y: tm.map(v => v.mad_rv), error_y: { type: "data", array: tm.map(v => v.mad_err), color: c.ink2, thickness: 1, width: 0 },
+      marker: { symbol: "diamond-open", size: 8, color: c.ink2 }, hovertemplate: "MJD %{x:.2f}<br>MADGICS %{y:.2f} km/s<extra></extra>" });
+    tr.push({ type: "scatter", mode: "markers", name: "APOGEE pipeline", x: mjd, y: rv, error_y: { type: "data", array: er, color: col, thickness: 1.2, width: 0 },
+      marker: { size: 8, color: col, line: { color: c.bg, width: 1 } }, hovertemplate: "MJD %{x:.2f}<br>RV %{y:.2f} km/s<extra></extra>" });
+    Plotly.react("pRV", tr, baseLayout({ showlegend: true, legend: { orientation: "h", y: 1.02, yanchor: "bottom", x: 0 }, margin: { l: 56, r: 14, t: 36, b: 46 },
+      xaxis: ax("MJD"), yaxis: ax("RV (km/s)") }), cfg);
+
+    // phased at the draw nearest the median period
+    const Ps = [...o.P].sort((a, b) => a - b), Pmed = Ps[Math.floor(Ps.length / 2)];
+    let j = 0; o.P.forEach((p, k) => { if (Math.abs(p - Pmed) < Math.abs(o.P[j] - Pmed)) j = k; });
+    const ph = x => { const q = ((x - o.t_ref) / o.P[j] - o.M0[j] / (2 * Math.PI)); return ((q % 1) + 1) % 1; };
+    const pg = Array.from({ length: 400 }, (_, k) => k / 399);
+    const tp = pg.map(q => o.t_ref + o.P[j] * (q + o.M0[j] / (2 * Math.PI)));
+    $("phaseNote").textContent = `Draw nearest the median period: P = ${fmt(o.P[j], 1)} d, K = ${fmt(o.K[j], 2)} km/s, e = ${fmt(o.e[j], 2)}; phase 0 is periastron.`;
+    Plotly.react("pPhase", [
+      { type: "scatter", mode: "lines", x: pg, y: tp.map(x => o.v0[j] + o.K[j] * kepler(x, o.P[j], o.e[j], o.w[j], o.M0[j], o.t_ref)), line: { color: c.ink2, width: 1.2 }, hoverinfo: "skip" },
+      { type: "scatter", mode: "markers", x: tm.map(v => ph(v.jd)), y: tm.map(v => v.mad_rv), marker: { symbol: "diamond-open", size: 7, color: c.ink2 }, hovertemplate: "MADGICS %{y:.2f}<extra></extra>" },
+      { type: "scatter", mode: "markers", x: t.map(ph), y: rv, error_y: { type: "data", array: er, color: col, thickness: 1.2, width: 0 }, marker: { size: 8, color: col, line: { color: c.bg, width: 1 } }, hovertemplate: "phase %{x:.3f}<br>RV %{y:.2f}<extra></extra>" }],
+      baseLayout({ xaxis: ax("phase", { range: [0, 1] }), yaxis: ax("RV (km/s)") }), cfg);
+
+    // period histogram: the full prior range when the posterior is broad, zoomed in when it is narrow
+    const lp = o.P.map(Math.log10), lpc = Math.log10(s.pcrit), lmin = Math.min(...lp), lmax = Math.max(...lp);
+    const broad = lmax - lmin > 0.5;
+    const lo = broad ? lpc - 0.05 : Math.max(lpc - 0.05, lmin - 0.15), hi = broad ? 5.05 : lmax + 0.15;
+    Plotly.react("pHist", [{ type: "histogram", x: lp, xbins: { start: lo, end: hi, size: (hi - lo) / 50 }, marker: { color: col, line: { color: c.bg, width: 0.5 } }, hovertemplate: "log P %{x}<br>%{y} draws<extra></extra>" }],
+      baseLayout({ bargap: 0.02, xaxis: ax(broad ? "log P (d)" : "log P (d), zoomed to the posterior", { range: [lo, hi] }), yaxis: ax("draws"),
+        shapes: (lpc >= lo && lpc <= hi) ? [{ type: "line", x0: lpc, x1: lpc, y0: 0, y1: 1, yref: "paper", line: { color: c.ink2, dash: "dash", width: 1 } }] : [] }), cfg);
+
+    const spanOf = a => Math.max(...a) / Math.max(1e-9, Math.min(...a));
+    const LT = { tickvals: [30, 100, 300, 1000, 3000, 10000, 30000, 100000], ticktext: ["30", "100", "300", "1k", "3k", "10k", "30k", "100k"] };
+    const xP = spanOf(o.P) > 5 ? Object.assign({ type: "log" }, LT) : { type: "log", exponentformat: "none" };
+    const sc = (id, y, ytitle, ylog) => { const yl = ylog && spanOf(y) > 5;
+      Plotly.react(id, [{ type: "scattergl", mode: "markers", x: o.P, y, marker: { size: 4, color: col, opacity: 0.55 },
+        hovertemplate: `P %{x:.1f} d<br>${ytitle} %{y:.3f}<extra></extra>` }], baseLayout({ xaxis: ax("P (d)", xP), yaxis: ax(ytitle, yl ? { type: "log", exponentformat: "none" } : {}) }), cfg); };
+    sc("pPE", o.e, "eccentricity", false); sc("pPK", o.K, "K (km/s)", true);
+    sc("pM2", o.P.map((p, k) => m2min(p, o.K[k], o.e[k], s.M1)), "M2,min (M☉)", true);
+  }
+
+  function setCloud(v) { cloud = v; $("cloudSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.cloud === v))); renderTable(); }
+  $("cloudSeg").querySelectorAll("button").forEach(b => b.addEventListener("click", () => setCloud(b.dataset.cloud)));
+  ["fAmp", "fUni", "fEss"].forEach(id => $(id).addEventListener("change", renderTable));
+  $("q").addEventListener("input", renderTable);
+  $("back").addEventListener("click", () => { location.hash = ""; route(); });
+  $("selBack").addEventListener("click", () => { location.hash = ""; route(); });
+  window.addEventListener("hashchange", route);
+  const rerender = () => { if (!STARS.length) return; route(); };
+  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rerender); } catch (e) { }
+  new MutationObserver(rerender).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+  // Data: fetched beside the page when it is served (the published link); when the file is opened from disk (file://),
+  // browsers refuse fetch(), so the same data is read from data/joker_data.js through a script tag instead.
+  const viaFetch = () => Promise.all(["data/stars.json", "data/visits.json", "data/orbits.json", "data/selection.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+    .then(([stars, visits, orbits, selection]) => ({ stars, visits, orbits, selection }));
+  const viaScript = () => new Promise((res, rej) => {
+    if (window.JOKER_DATA) return res(window.JOKER_DATA);
+    const el = document.createElement("script"); el.src = "data/joker_data.js";
+    el.onload = () => window.JOKER_DATA ? res(window.JOKER_DATA) : rej(new Error("data/joker_data.js is empty"));
+    el.onerror = () => rej(new Error("data/joker_data.js not found next to the page")); document.head.appendChild(el); });
+  (location.protocol === "file:" ? viaScript() : viaFetch().catch(viaScript))
+    .then(({ stars, visits, orbits, selection }) => {
+      STARS = stars; VIS = visits; ORB = orbits; SEL = selection;
+      const n = g => STARS.filter(x => x.cloud === g).length, det = STARS.filter(x => lnB(x) > 2.3).length;
+      $("stats").innerHTML = `<span><b>${n("LMC")}</b> LMC</span><span><b>${n("SMC")}</b> SMC</span><span><b>${det}</b> with ln B<sub>close</sub> &gt; 2.3</span>` +
+        `<span><b>${STARS.filter(x => x.drv > 9.49).length}</b> with ΔRV<sub>max</sub> &gt; 9.49 km/s</span><span><b>${STARS.filter(x => x.unimodal).length}</b> apparently unimodal</span>` +
+        `<span><b>${STARS.filter(x => x.ess < 20).length}</b> with ESS &lt; 20</span>`;
+      buildHead(); route();
+    })
+    .catch(err => { $("stats").innerHTML = `<span style="color:var(--warn)">The star data did not load (${err.message}). Keep the data folder next to index.html and reload the page.</span>`; });
+})();
+</script>
+</body>
+</html>
