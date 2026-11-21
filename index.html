@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Joker posterior orbits for 371 APOGEE red giants in the Large and Small Magellanic Clouds, and each Cloud's close-binary fraction.">
+<meta name="description" content="Joker posterior orbits for 527 APOGEE red giants in the Large and Small Magellanic Clouds, and each Cloud's close-binary fraction.">
 <title>Magellanic Joker Orbits</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -109,7 +109,7 @@ ul.ex li { overflow-wrap: anywhere; }
   <header class="top">
     <span class="eyebrow">APOGEE DR17 · LMC and SMC red giants · The Joker, Batches 6–7</span>
     <h1>Magellanic Joker Orbits</h1>
-    <nav class="links" aria-label="Pages"><a href="#" id="navList">All stars</a><a href="#selection" id="navSel">How the stars were selected</a><a href="#clouds" id="navClouds">Results by Cloud</a></nav>
+    <nav class="links" aria-label="Pages"><a href="#" id="navList">All stars</a><a href="#selection" id="navSel">How the stars were selected</a><a href="#clouds" id="navClouds">Results by Cloud</a><a href="#every" id="navEvery">Every star</a></nav>
     <p class="muted">Posterior orbits for the APOGEE giants that hierarchical Joker fits flag as likely close binaries (ln B<sub>close</sub> &gt; 2.3) or that have ΔRV<sub>max</sub> &gt; 9.49 km/s: the SMC/LMC comparison sample ([Fe/H] &lt; −0.6) and the metal-rich giants added when each Cloud is fitted on its own (<a href="#selection">how they were selected</a>; <a href="#clouds">results by Cloud</a>). Each star shows its clean APOGEE visits, the MADGICS velocities of the same visits, its Gaia astrometry and 256 posterior draws.</p>
     <div class="stats" id="stats"><span class="loading">Loading the stars…</span></div>
   </header>
@@ -130,6 +130,11 @@ ul.ex li { overflow-wrap: anywhere; }
       <label class="chk"><input type="checkbox" id="fUni"> Apparently unimodal</label>
       <label class="chk"><input type="checkbox" id="fEss"> ESS &lt; 20</label>
       <input type="search" id="q" placeholder="Search APOGEE ID or field" aria-label="Search APOGEE ID or field">
+      <div class="seg" id="tierSeg" role="group" aria-label="Evidence">
+        <button type="button" data-tier="flagged" aria-pressed="true">Flagged</button>
+        <button type="button" data-tier="candidate" aria-pressed="false">Candidates</button>
+        <button type="button" data-tier="all" aria-pressed="false">Both</button>
+      </div>
       <div class="seg" id="sampSeg" role="group" aria-label="Sample">
         <button type="button" data-samp="all" aria-pressed="true">Both samples</button>
         <button type="button" data-samp="comparison" aria-pressed="false">Comparison</button>
@@ -254,6 +259,44 @@ ul.ex li { overflow-wrap: anywhere; }
     <div class="panel prose"><h3>Reading these results</h3><div id="cvNotes" class="prose"></div></div>
   </section>
 
+  <section id="everyview" class="stack" style="gap:14px" hidden>
+    <div class="navrow"><button type="button" class="btn" id="everyBack">← Stars with orbits</button></div>
+    <div class="panel prose">
+      <h2>Every star of the fits</h2>
+      <div id="evIntro" class="prose"></div>
+    </div>
+    <div class="tablebox"><table><thead><tr><th class="l">Cloud</th><th class="l">Evidence</th><th>Stars (phot)</th><th>Expected binaries (phot)</th><th>Stars (ASPCAP)</th><th>Expected binaries (ASPCAP)</th></tr></thead><tbody id="evSum"></tbody></table></div>
+    <p class="muted" style="font-size:0.84rem" id="evSumNote"></p>
+    <div class="controls" role="group" aria-label="Filters for every star">
+      <div class="seg" id="evCloud" role="group" aria-label="Cloud">
+        <button type="button" data-v="all" aria-pressed="true">Both Clouds</button><button type="button" data-v="LMC" aria-pressed="false">LMC</button><button type="button" data-v="SMC" aria-pressed="false">SMC</button>
+      </div>
+      <div class="seg" id="evCls" role="group" aria-label="Evidence">
+        <button type="button" data-v="all" aria-pressed="true">All</button><button type="button" data-v="flagged" aria-pressed="false">Flagged</button><button type="button" data-v="candidate" aria-pressed="false">Candidates</button><button type="button" data-v="uninformative" aria-pressed="false">Uninformative</button><button type="button" data-v="disfavored" aria-pressed="false">Disfavored</button>
+      </div>
+      <input type="search" id="evQ" placeholder="Search APOGEE ID or field" aria-label="Search every star">
+      <span id="evCount" class="muted num"></span>
+    </div>
+    <div class="tablebox"><table><thead><tr id="evHead"></tr></thead><tbody id="evBody"></tbody></table></div>
+    <div class="navrow"><span id="evPage" class="muted num"></span><div style="display:flex;gap:8px"><button type="button" class="btn" id="evPrev">Previous page</button><button type="button" class="btn" id="evNext">Next page</button></div></div>
+  </section>
+
+  <section id="lightview" class="stack" style="gap:14px" hidden>
+    <div class="navrow"><button type="button" class="btn" id="lightBack">← Every star</button></div>
+    <div class="starhead"><h2 id="lsid"></h2><span id="lbadges" style="display:flex;gap:6px;flex-wrap:wrap"></span></div>
+    <p class="why" id="lwhy"></p>
+    <div class="grid2" id="lprops"></div>
+    <div class="panel">
+      <h3>Radial velocities</h3>
+      <p class="muted">APOGEE pipeline velocities of the clean visits, with their formal errors. No orbit was sampled for this star.</p>
+      <div id="lRV" class="plot" role="img" aria-label="Radial velocity against time"></div>
+    </div>
+    <div class="panel" style="padding:0">
+      <div style="padding:14px 16px 6px"><h3>Visits</h3></div>
+      <div class="tablebox" style="border:0;border-radius:0"><table><thead><tr><th class="l">MJD</th><th>RV (km/s)</th><th>σ (km/s)</th></tr></thead><tbody id="lvbody"></tbody></table></div>
+    </div>
+  </section>
+
   <section class="panel notes" aria-label="Notes">
     <h3 style="color:var(--ink)">How to read these orbits</h3>
     <p>The orbit run sampled 2<sup>21</sup> prior draws per star and kept 1,024 posterior draws; this page shows 256 of them. Priors: Raghavan et al. (2010) log-normal periods from the star's Roche-limit period to 10<sup>5</sup> d, mass ratio uniform in 0.1–1, eccentricity Beta(0.867, 3.03). Noise: the star's cell kernel, a time-correlated jitter of amplitude A and correlation time τ, added to the formal errors. The systemic velocity of each draw is fitted to the visits with that covariance.</p>
@@ -268,7 +311,8 @@ ul.ex li { overflow-wrap: anywhere; }
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  let STARS = [], VIS = {}, ORB = {}, SEL = null, PC = null, view = [], sortKey = "drv", sortDir = -1, cloud = "all", samp = "all", cscale = "phot";
+  let STARS = [], VIS = {}, ORB = {}, SEL = null, PC = null, ALL = [], ALLMAP = {}, AVIS = {}, view = [], sortKey = "drv", sortDir = -1, cloud = "all", samp = "all", tier = "flagged", cscale = "phot";
+  let evCloud = "all", evCls = "all", evSort = "lnB", evDir = -1, evPageN = 0; const EVN = 100;
   const fmt = (x, d) => (x === null || x === undefined || !isFinite(x)) ? "—" : Number(x).toFixed(d);
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const C = () => ({ bg: css("--surface"), ink: css("--ink"), ink2: css("--ink2"), line: css("--line"), LMC: css("--lmc"), SMC: css("--smc"), warn: css("--warn"),
@@ -297,7 +341,7 @@ ul.ex li { overflow-wrap: anywhere; }
   }
   function filtered() {
     const q = $("q").value.trim().toUpperCase();
-    return STARS.filter(s => (cloud === "all" || s.cloud === cloud) && (samp === "all" || s.sample === samp) && (!$("fAmp").checked || s.drv > 9.49) && (!$("fUni").checked || s.unimodal)
+    return STARS.filter(s => (cloud === "all" || s.cloud === cloud) && (samp === "all" || s.sample === samp) && (tier === "all" || (s.tier || "flagged") === tier) && (!$("fAmp").checked || s.drv > 9.49) && (!$("fUni").checked || s.unimodal)
       && (!$("fEss").checked || s.ess < 20) && (!q || s.id.toUpperCase().includes(q) || (s.field || "").toUpperCase().includes(q)));
   }
   function renderTable() {
@@ -361,19 +405,90 @@ ul.ex li { overflow-wrap: anywhere; }
   function openStar(id) { if (location.hash.slice(1) !== id) location.hash = id; else route(); }
   function route() {
     const id = decodeURIComponent(location.hash.slice(1)), isSel = id === "selection", isCl = id === "clouds";
-    const s = isSel || isCl ? null : STARS.find(x => x.id === id);
-    $("listview").hidden = !!s || isSel || isCl; $("starview").hidden = !s; $("selview").hidden = !isSel; $("cloudview").hidden = !isCl;
-    $("navList").toggleAttribute("aria-current", !s && !isSel && !isCl); $("navSel").toggleAttribute("aria-current", isSel); $("navClouds").toggleAttribute("aria-current", isCl);
+    const isEv = id === "every", special = isSel || isCl || isEv;
+    const s = special ? null : STARS.find(x => x.id === id);
+    const a = (!special && !s && id) ? ALLMAP[id] : null;
+    $("listview").hidden = !!s || !!a || special; $("starview").hidden = !s; $("selview").hidden = !isSel; $("cloudview").hidden = !isCl;
+    $("everyview").hidden = !isEv; $("lightview").hidden = !a;
+    $("navList").toggleAttribute("aria-current", !s && !a && !special); $("navSel").toggleAttribute("aria-current", isSel); $("navClouds").toggleAttribute("aria-current", isCl);
+    $("navEvery").toggleAttribute("aria-current", isEv || !!a);
     if (isCl) $("navClouds").setAttribute("aria-current", "page");
+    if (isEv || a) $("navEvery").setAttribute("aria-current", "page");
     if ($("navList").hasAttribute("aria-current")) $("navList").setAttribute("aria-current", "page");
     if (isSel) $("navSel").setAttribute("aria-current", "page");
     if (isSel) { renderSel(); window.scrollTo({ top: 0 }); }
     else if (isCl) { renderClouds(); window.scrollTo({ top: 0 }); }
+    else if (isEv) { renderEvery(); }
+    else if (a) { renderLight(a); window.scrollTo({ top: 0 }); }
     else if (s) { renderStar(s); window.scrollTo({ top: 0 }); }
     else { renderTable(); }
   }
 
 
+
+  // ---------------------------------------------------------------- every star of the fits, and stars without orbits
+  const EVCOLS = [["id", "APOGEE ID", x => `<span class="mono">${x.id}</span>`, "l"], ["cloud", "Cloud", x => `<span class="dot" style="background:var(--${x.cloud.toLowerCase()})"></span>${x.cloud}`, "l"],
+    ["sample", "Sample", x => x.sample, "l"], ["feh", "[Fe/H]", x => fmt(x.feh, 2)], ["logg_phot", "log g phot", x => fmt(x.logg_phot, 2)], ["logg_aspcap", "log g ASPCAP", x => fmt(x.logg_aspcap, 2)],
+    ["n", "Visits", x => x.n], ["span", "Span (d)", x => fmt(x.span, 0)], ["drv", "ΔRVmax (km/s)", x => fmt(x.drv, 1)], ["lnB_phot", "ln B phot", x => lb(x.lnB_phot)],
+    ["lnB_aspcap", "ln B ASPCAP", x => lb(x.lnB_aspcap)], ["p_phot", "p phot", x => fmt(x.p_phot, 2)], ["p_aspcap", "p ASPCAP", x => fmt(x.p_aspcap, 2)], ["cls", "Evidence", x => x.cls, "l"],
+    ["orbit", "Orbit", x => x.orbit ? "yes" : "—"]];
+  const evKey = (x, k) => k === "lnB" ? Math.max(x.lnB_phot ?? -99, x.lnB_aspcap ?? -99) : (k === "orbit" ? +x.orbit : x[k]);
+  const CLSL = { flagged: "Flagged (ln B > 2.3 or ΔRVmax > 9.49)", candidate: "Candidate (ln B 1 to 2.3)", uninformative: "Uninformative (ln B −1 to 1)", disfavored: "Disfavored (ln B < −1)" };
+  function renderEvery() {
+    if (!ALL.length) { $("evIntro").innerHTML = "<p>The full star list did not load.</p>"; return; }
+    const S = ALL.summary, tot = sc => ["LMC", "SMC"].reduce((a, g) => a + S[`${sc}|${g}`].expected, 0), cl = (sc, k) => ["LMC", "SMC"].reduce((a, g) => a + S[`${sc}|${g}`].classes[k].expected, 0);
+    $("evIntro").innerHTML = `<p>The orbit pages show only the stars whose visits single them out. Every other star of the fits is listed here: ${ALL.length.toLocaleString("en-US")} giants at log&nbsp;g 0.5–1.5, ` +
+      `with their evidence (ln B<sub>close</sub> on each gravity scale) and their probability p of having a close companion (q 0.1–1, from the Roche-limit period to 10<sup>4</sup>&nbsp;d), ` +
+      `from the fit that selects them. Summing p gives the expected number of close binaries: about ${Math.round(tot("phot"))} on the photometric scale, of which the flagged stars hold ` +
+      `${Math.round(cl("phot", "flagged"))} and the candidates ${Math.round(cl("phot", "candidate"))}.</p>` +
+      `<p>Most of the rest, about ${Math.round(cl("phot", "uninformative"))}, sit among the uninformative stars. Their visits neither favor nor disfavor a companion, mostly because they span less than 100 days, ` +
+      `so each keeps a probability near its cell's average fraction: these binaries are real in the statistics but cannot be told apart star by star. For such stars The Joker's posterior is close to its prior ` +
+      `(periods of roughly 2,000–60,000 d and K of 1–5 km/s), so no orbit is shown; their velocities are, on each star's page.</p>`;
+    $("evSum").innerHTML = ["LMC", "SMC"].map(g => ["flagged", "candidate", "uninformative", "disfavored"].map((k, i) => {
+      const a = S[`phot|${g}`].classes[k], b = S[`aspcap|${g}`].classes[k];
+      return `<tr style="cursor:default">${i === 0 ? `<td class="l" rowspan="5"><span class="dot" style="background:var(--${g.toLowerCase()})"></span>${g}</td>` : ""}<td class="l">${CLSL[k]}</td>` +
+        `<td>${a.stars.toLocaleString("en-US")}</td><td>${Math.round(a.expected)}</td><td>${b.stars.toLocaleString("en-US")}</td><td>${Math.round(b.expected)}</td></tr>`; }).join("") +
+      `<tr style="cursor:default"><td class="l"><b>All</b></td><td><b>${S[`phot|${g}`].stars.toLocaleString("en-US")}</b></td><td><b>${Math.round(S[`phot|${g}`].expected)}</b></td>` +
+      `<td><b>${S[`aspcap|${g}`].stars.toLocaleString("en-US")}</b></td><td><b>${Math.round(S[`aspcap|${g}`].expected)}</b></td></tr>`).join("");
+    const sh = k => ["LMC", "SMC"].reduce((a, g) => ({ stars: a.stars + S[`phot|${g}`][k].stars, expected: a.expected + S[`phot|${g}`][k].expected, flagged: a.flagged + S[`phot|${g}`][k].flagged }), { stars: 0, expected: 0, flagged: 0 });
+    const s1 = sh("short"), s2 = sh("long");
+    $("evSumNote").innerHTML = `Expected binaries: the sum of p over the stars of each row. Evidence class from the larger ln B over the star's two scales. Photometric scale, both Clouds: stars whose visits span less than 100 d ` +
+      `number ${s1.stars.toLocaleString("en-US")}, with about ${Math.round(s1.expected)} expected binaries and ${s1.flagged} flagged; stars spanning 100 d or more number ${s2.stars.toLocaleString("en-US")}, ` +
+      `with about ${Math.round(s2.expected)} expected and ${s2.flagged} flagged.`;
+    $("evHead").innerHTML = EVCOLS.map(([k, lab, , cls]) => `<th scope="col" tabindex="0" data-k="${k}" class="${cls === "l" ? "l" : ""}" aria-sort="${k === evSort ? (evDir > 0 ? "ascending" : "descending") : "none"}">${lab}</th>`).join("");
+    $("evHead").querySelectorAll("th").forEach(th => { const go = () => { const k = th.dataset.k; if (k === evSort) evDir = -evDir; else { evSort = k; evDir = ["id", "cloud", "sample", "cls"].includes(k) ? 1 : -1; } evPageN = 0; renderEvery(); };
+      th.addEventListener("click", go); th.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }); });
+    const q = $("evQ").value.trim().toUpperCase();
+    const rows = ALL.filter(x => (evCloud === "all" || x.cloud === evCloud) && (evCls === "all" || x.cls === evCls) && (!q || x.id.toUpperCase().includes(q) || (x.field || "").toUpperCase().includes(q)))
+      .sort((a, b) => { const x = evKey(a, evSort === "lnB" ? "lnB" : evSort), y = evKey(b, evSort === "lnB" ? "lnB" : evSort);
+        if (x === null || x === undefined) return 1; if (y === null || y === undefined) return -1; return (x < y ? -1 : x > y ? 1 : 0) * evDir; });
+    const np = Math.max(1, Math.ceil(rows.length / EVN)); evPageN = Math.min(evPageN, np - 1);
+    const pg = rows.slice(evPageN * EVN, (evPageN + 1) * EVN);
+    $("evBody").innerHTML = pg.map(x => `<tr tabindex="0" data-id="${x.id}">` + EVCOLS.map(([k, , f, cls]) => `<td class="${cls === "l" ? "l" : ""}">${f(x)}</td>`).join("") + "</tr>").join("");
+    $("evBody").querySelectorAll("tr").forEach(tr => { tr.addEventListener("click", () => { location.hash = tr.dataset.id; }); tr.addEventListener("keydown", e => { if (e.key === "Enter") location.hash = tr.dataset.id; }); });
+    $("evCount").textContent = `${rows.length.toLocaleString("en-US")} of ${ALL.length.toLocaleString("en-US")} stars`;
+    $("evPage").textContent = `page ${evPageN + 1} of ${np}`; $("evPrev").disabled = evPageN === 0; $("evNext").disabled = evPageN >= np - 1;
+  }
+  function renderLight(a) {
+    const c = C(), col = c[a.cloud];
+    $("lsid").textContent = a.id;
+    $("lbadges").innerHTML = badge(a.cloud, a.cloud.toLowerCase()) + (a.sample === "metal-rich" ? badge("metal-rich") : "") + badge(`field ${a.field}`) + badge(a.cls, a.cls === "candidate" ? "warn" : "");
+    const q = sc => a["lnB_" + sc] === null || a["lnB_" + sc] === undefined ? `no ${sc === "phot" ? "photometric" : "ASPCAP"} cell` : `${sc === "phot" ? "photometric" : "ASPCAP"} ln B = ${lb(a["lnB_" + sc])}, p = ${fmt(a["p_" + sc], 2)}`;
+    const why = { uninformative: "<b>Uninformative.</b> Its visits neither favor nor disfavor a close companion, so its probability of hosting one stays near its cell's average fraction. An orbit sampled for a star like this returns nearly the prior: periods of roughly 2,000–60,000 d and K of 1–5 km/s.",
+      disfavored: "<b>Disfavored.</b> Its visits favor no close companion. If it has one, the orbit is long or of low amplitude.",
+      candidate: "<b>Candidate.</b> Its visits lean toward a close companion without passing the cut.", flagged: "<b>Flagged.</b>" }[a.cls] || "";
+    $("lwhy").innerHTML = `${why} Evidence: ${q("phot")}; ${q("aspcap")}. <a href="#every">Every star</a>`;
+    const FEH = ["< −1.2", "−1.2 to −0.9", "−0.9 to −0.6", "> −0.6"];
+    $("lprops").innerHTML = [["Star", [["RA, Dec", `<span class="num">${fmt(a.ra, 4)}, ${fmt(a.dec, 4)}</span>`], ["Field", a.field ?? "—"], ["Teff", `${fmt(a.teff, 0)} K`], ["[Fe/H]", fmt(a.feh, 2)],
+        ["log g photometric", fmt(a.logg_phot, 2)], ["log g ASPCAP", fmt(a.logg_aspcap, 2)]]],
+      ["Velocities and evidence", [["Clean visits", a.n], ["Span", `${fmt(a.span, 0)} d`], ["ΔRVmax", `${fmt(a.drv, 2)} km/s`], ["ln B, photometric cell", lb(a.lnB_phot)], ["ln B, ASPCAP cell", lb(a.lnB_aspcap)],
+        ["p, photometric", fmt(a.p_phot, 3)], ["p, ASPCAP", fmt(a.p_aspcap, 3)], ["Evidence", a.cls]]]].map(([h, r]) => `<div class="panel"><h3>${h}</h3>${dl(r)}</div>`).join("");
+    const v = AVIS[a.id] || [];
+    Plotly.react("lRV", [{ type: "scatter", mode: "markers", x: v.map(x => x[0]), y: v.map(x => x[1]), error_y: { type: "data", array: v.map(x => x[2]), color: col, thickness: 1.2, width: 0 },
+      marker: { size: 8, color: col, line: { color: c.bg, width: 1 } }, hovertemplate: "MJD %{x:.2f}<br>RV %{y:.2f} km/s<extra></extra>" }],
+      baseLayout({ xaxis: ax("MJD", { tickformat: "d" }), yaxis: ax("RV (km/s)") }), cfg);
+    $("lvbody").innerHTML = v.map(x => `<tr style="cursor:default"><td class="l num">${fmt(x[0], 2)}</td><td>${fmt(x[1], 2)}</td><td>${fmt(x[2], 3)}</td></tr>`).join("");
+  }
   // ---------------------------------------------------------------- results by Cloud (Batch 7: each Cloud fitted on its own)
   const f3 = v => v ? `${fmt(v[0], 3)} <span class="muted">[${fmt(v[1], 3)}–${fmt(v[2], 3)}]</span>` : "—";
   function renderClouds() {
@@ -443,6 +558,11 @@ ul.ex li { overflow-wrap: anywhere; }
   const slog = b => Math.sign(b) * Math.log10(1 + Math.abs(b));       // signed log axis for ln B (−4 to 134)
   const YT = [-3, -1, 0, 1, 2.3, 5, 10, 30, 100];
   function selWhy(s) {
+    if (s.tier === "candidate") {
+      const q = sc => s["lnB_" + sc] === null || s["lnB_" + sc] === undefined ? `no ${sc === "phot" ? "photometric" : "ASPCAP"} cell` : `${sc === "phot" ? "photometric" : "ASPCAP"} ln B = ${lb(s["lnB_" + sc])}`;
+      return `<b>Candidate</b> (${s.sample === "metal-rich" ? "metal-rich extension, per-Cloud fit" : "comparison sample, Batch 6 fit"}): ${q("phot")}; ${q("aspcap")}. ` +
+        `The visits lean toward a close companion (ln B between 1 and 2.3) but do not pass the cut, so the orbit posterior below is broad. <a href="#every">Every star</a>`;
+    }
     const part = (sc, lab) => { const b = s["lnB_" + sc];
       if (b === null || b === undefined) return `no ${lab} cell`;
       if (!s.sel.includes(sc)) return `${lab} ln B = ${lb(b)}, below the cut`;
@@ -515,7 +635,7 @@ ul.ex li { overflow-wrap: anywhere; }
     const det = lnB(s) > 2.3;
     $("badges").innerHTML = badge(s.cloud, s.cloud.toLowerCase()) + (s.sample === "metal-rich" ? badge("metal-rich extension") : "") + badge(`field ${s.field}`) + (det ? badge("close orbit favored", "ok") : badge("not detected")) +
       (s.drv > 9.49 ? badge("ΔRVmax > 9.49 km/s") : "") + (s.unimodal ? badge("apparently unimodal", "ok") : badge("multimodal period")) +
-      (s.ess < 20 ? badge(`low ESS (${fmt(s.ess, 1)})`, "warn") : "") + (s.ruwe > 1.4 ? badge(`RUWE ${fmt(s.ruwe, 2)}`, "warn") : "");
+      (s.ess < 20 ? badge(`low ESS (${fmt(s.ess, 1)})`, "warn") : "") + (s.ruwe > 1.4 ? badge(`RUWE ${fmt(s.ruwe, 2)}`, "warn") : "") + (s.tier === "candidate" ? badge("candidate", "warn") : "");
     $("selwhy").innerHTML = selWhy(s);
     const FEH = ["< −1.2", "−1.2 to −0.9", "−0.9 to −0.6", "> −0.6"], GB = { lo: "0.5–1", hi: "1–1.5" };
     $("props").innerHTML = [
@@ -553,7 +673,7 @@ ul.ex li { overflow-wrap: anywhere; }
     tr.push({ type: "scatter", mode: "markers", name: "APOGEE pipeline", x: mjd, y: rv, error_y: { type: "data", array: er, color: col, thickness: 1.2, width: 0 },
       marker: { size: 8, color: col, line: { color: c.bg, width: 1 } }, hovertemplate: "MJD %{x:.2f}<br>RV %{y:.2f} km/s<extra></extra>" });
     Plotly.react("pRV", tr, baseLayout({ showlegend: true, legend: { orientation: "h", y: 1.02, yanchor: "bottom", x: 0 }, margin: { l: 56, r: 14, t: 36, b: 46 },
-      xaxis: ax("MJD"), yaxis: ax("RV (km/s)") }), cfg);
+      xaxis: ax("MJD", { tickformat: "d" }), yaxis: ax("RV (km/s)") }), cfg);
 
     // phased at the draw nearest the median period
     const Ps = [...o.P].sort((a, b) => a - b), Pmed = Ps[Math.floor(Ps.length / 2)];
@@ -593,6 +713,14 @@ ul.ex li { overflow-wrap: anywhere; }
   $("back").addEventListener("click", () => { location.hash = ""; route(); });
   $("selBack").addEventListener("click", () => { location.hash = ""; route(); });
   $("cloudBack").addEventListener("click", () => { location.hash = ""; route(); });
+  $("everyBack").addEventListener("click", () => { location.hash = ""; route(); });
+  $("lightBack").addEventListener("click", () => { location.hash = "every"; });
+  $("tierSeg").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { tier = b.dataset.tier; $("tierSeg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); renderTable(); }));
+  for (const [el, set] of [["evCloud", v => { evCloud = v; }], ["evCls", v => { evCls = v; }]])
+    $(el).querySelectorAll("button").forEach(b => b.addEventListener("click", () => { set(b.dataset.v); evPageN = 0; $(el).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); renderEvery(); }));
+  $("evQ").addEventListener("input", () => { evPageN = 0; renderEvery(); });
+  $("evPrev").addEventListener("click", () => { evPageN = Math.max(0, evPageN - 1); renderEvery(); });
+  $("evNext").addEventListener("click", () => { evPageN += 1; renderEvery(); });
   $("sampSeg").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { samp = b.dataset.samp; $("sampSeg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); renderTable(); }));
   $("scaleSeg").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { cscale = b.dataset.scale; $("scaleSeg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); renderClouds(); }));
   window.addEventListener("hashchange", route);
@@ -602,20 +730,21 @@ ul.ex li { overflow-wrap: anywhere; }
 
   // Data: fetched beside the page when it is served (the published link); when the file is opened from disk (file://),
   // browsers refuse fetch(), so the same data is read from data/joker_data.js through a script tag instead.
-  const viaFetch = () => Promise.all(["data/stars.json", "data/visits.json", "data/orbits.json", "data/selection.json", "data/percloud.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
-    .then(([stars, visits, orbits, selection, percloud]) => ({ stars, visits, orbits, selection, percloud }));
+  const viaFetch = () => Promise.all(["data/stars.json", "data/visits.json", "data/orbits.json", "data/selection.json", "data/percloud.json", "data/allstars.json", "data/allvisits.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+    .then(([stars, visits, orbits, selection, percloud, allstars, allvisits]) => ({ stars, visits, orbits, selection, percloud, allstars, allvisits }));
   const viaScript = () => new Promise((res, rej) => {
     if (window.JOKER_DATA) return res(window.JOKER_DATA);
     const el = document.createElement("script"); el.src = "data/joker_data.js";
     el.onload = () => window.JOKER_DATA ? res(window.JOKER_DATA) : rej(new Error("data/joker_data.js is empty"));
     el.onerror = () => rej(new Error("data/joker_data.js not found next to the page")); document.head.appendChild(el); });
   (location.protocol === "file:" ? viaScript() : viaFetch().catch(viaScript))
-    .then(({ stars, visits, orbits, selection, percloud }) => {
-      STARS = stars; VIS = visits; ORB = orbits; SEL = selection; PC = percloud || null;
-      const n = g => STARS.filter(x => x.cloud === g).length, det = STARS.filter(x => lnB(x) > 2.3).length;
-      $("stats").innerHTML = `<span><b>${n("LMC")}</b> LMC</span><span><b>${n("SMC")}</b> SMC</span><span><b>${STARS.filter(x => x.sample === "metal-rich").length}</b> metal-rich</span><span><b>${det}</b> with ln B<sub>close</sub> &gt; 2.3</span>` +
-        `<span><b>${STARS.filter(x => x.drv > 9.49).length}</b> with ΔRV<sub>max</sub> &gt; 9.49 km/s</span><span><b>${STARS.filter(x => x.unimodal).length}</b> apparently unimodal</span>` +
-        `<span><b>${STARS.filter(x => x.ess < 20).length}</b> with ESS &lt; 20</span>`;
+    .then(({ stars, visits, orbits, selection, percloud, allstars, allvisits }) => {
+      STARS = stars; VIS = visits; ORB = orbits; SEL = selection; PC = percloud || null; AVIS = allvisits || {};
+      if (allstars) { const ids = new Set(STARS.map(x => x.id)); ALL = allstars.rows.map(r => Object.assign(Object.fromEntries(allstars.columns.map((c, i) => [c, r[i]])), {})); ALL.forEach(x => { x.orbit = ids.has(x.id); ALLMAP[x.id] = x; }); ALL.summary = allstars.summary; }
+      const FL = STARS.filter(x => (x.tier || "flagged") === "flagged"), n = g => FL.filter(x => x.cloud === g).length, det = FL.filter(x => lnB(x) > 2.3).length;
+      $("stats").innerHTML = `<span><b>${n("LMC")}</b> LMC</span><span><b>${n("SMC")}</b> SMC</span><span><b>${FL.filter(x => x.sample === "metal-rich").length}</b> metal-rich</span><span><b>${det}</b> with ln B<sub>close</sub> &gt; 2.3</span>` +
+        `<span><b>${FL.filter(x => x.drv > 9.49).length}</b> with ΔRV<sub>max</sub> &gt; 9.49 km/s</span><span><b>${FL.filter(x => x.unimodal).length}</b> apparently unimodal</span>` +
+        `<span><b>${FL.filter(x => x.ess < 20).length}</b> with ESS &lt; 20</span><span class="muted">(flagged stars)</span><span><b>${STARS.length - FL.length}</b> candidates</span>`;
       buildHead(); route();
     })
     .catch(err => { $("stats").innerHTML = `<span style="color:var(--warn)">The star data did not load (${err.message}). Keep the data folder next to index.html and reload the page.</span>`; });
