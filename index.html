@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Joker posterior orbits for 271 APOGEE red giants in the Large and Small Magellanic Clouds.">
+<meta name="description" content="Joker posterior orbits for 371 APOGEE red giants in the Large and Small Magellanic Clouds, and each Cloud's close-binary fraction.">
 <title>Magellanic Joker Orbits</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -107,11 +107,11 @@ ul.ex li { overflow-wrap: anywhere; }
 <body>
 <div class="wrap">
   <header class="top">
-    <span class="eyebrow">APOGEE DR17 · LMC and SMC red giants · The Joker, Batch 6</span>
+    <span class="eyebrow">APOGEE DR17 · LMC and SMC red giants · The Joker, Batches 6–7</span>
     <h1>Magellanic Joker Orbits</h1>
-    <nav class="links" aria-label="Pages"><a href="#" id="navList">All stars</a><a href="#selection" id="navSel">How the 271 stars were selected</a></nav>
-    <p class="muted">Posterior orbits for the 271 stars that the hierarchical Joker fit flags on either gravity scale (ln B<sub>close</sub> &gt; 2.3) or that have ΔRV<sub>max</sub> &gt; 9.49 km/s (<a href="#selection">how they were selected</a>). Each star shows its clean APOGEE visits, the MADGICS velocities of the same visits, its Gaia astrometry and 256 posterior draws.</p>
-    <div class="stats" id="stats"><span class="loading">Loading 271 stars…</span></div>
+    <nav class="links" aria-label="Pages"><a href="#" id="navList">All stars</a><a href="#selection" id="navSel">How the stars were selected</a><a href="#clouds" id="navClouds">Results by Cloud</a></nav>
+    <p class="muted">Posterior orbits for the APOGEE giants that hierarchical Joker fits flag as likely close binaries (ln B<sub>close</sub> &gt; 2.3) or that have ΔRV<sub>max</sub> &gt; 9.49 km/s: the SMC/LMC comparison sample ([Fe/H] &lt; −0.6) and the metal-rich giants added when each Cloud is fitted on its own (<a href="#selection">how they were selected</a>; <a href="#clouds">results by Cloud</a>). Each star shows its clean APOGEE visits, the MADGICS velocities of the same visits, its Gaia astrometry and 256 posterior draws.</p>
+    <div class="stats" id="stats"><span class="loading">Loading the stars…</span></div>
   </header>
 
   <section id="listview" class="stack" style="gap:16px">
@@ -130,6 +130,11 @@ ul.ex li { overflow-wrap: anywhere; }
       <label class="chk"><input type="checkbox" id="fUni"> Apparently unimodal</label>
       <label class="chk"><input type="checkbox" id="fEss"> ESS &lt; 20</label>
       <input type="search" id="q" placeholder="Search APOGEE ID or field" aria-label="Search APOGEE ID or field">
+      <div class="seg" id="sampSeg" role="group" aria-label="Sample">
+        <button type="button" data-samp="all" aria-pressed="true">Both samples</button>
+        <button type="button" data-samp="comparison" aria-pressed="false">Comparison</button>
+        <button type="button" data-samp="metal-rich" aria-pressed="false">Metal-rich</button>
+      </div>
       <span id="count" class="muted num"></span>
     </div>
     <div class="tablebox">
@@ -177,7 +182,7 @@ ul.ex li { overflow-wrap: anywhere; }
   <section id="selview" class="stack" style="gap:14px" hidden>
     <div class="navrow"><button type="button" class="btn" id="selBack">← All stars</button></div>
     <div class="panel prose">
-      <h2>How the 271 stars were selected</h2>
+      <h2>How the stars were selected</h2>
       <p id="selIntro"></p>
       <ol class="steps" id="selSteps"></ol>
     </div>
@@ -197,7 +202,7 @@ ul.ex li { overflow-wrap: anywhere; }
       <div class="panel"><h3>ASPCAP log g cells</h3><div id="sAsp" class="plot tall" role="img" aria-label="ln B against ΔRVmax for the ASPCAP cells"></div></div>
     </div>
     <div class="grid3">
-      <div class="panel"><h3>Which scale flagged each star</h3><p class="muted">The 271 by Cloud.</p><div id="sVenn" class="plot" role="img" aria-label="Stars flagged on both scales or on one, by Cloud"></div></div>
+      <div class="panel"><h3>Which scale flagged each star</h3><p class="muted">Comparison sample, by Cloud.</p><div id="sVenn" class="plot" role="img" aria-label="Stars flagged on both scales or on one, by Cloud"></div></div>
       <div class="panel"><h3>Stars selected against the cut</h3><p class="muted">Union over scales, keeping the ΔRV<sub>max</sub> rule.</p><div id="sThr" class="plot" role="img" aria-label="Number of stars selected against the ln B threshold"></div></div>
       <div class="panel"><h3>Share flagged by time span</h3><p class="muted">All 4,809 cell stars. Bar labels: stars flagged; under each bin: cell stars, LMC · SMC.</p><div id="sSpan" class="plot" role="img" aria-label="Share of cell stars flagged against the time span of their visits"></div></div>
     </div>
@@ -209,12 +214,52 @@ ul.ex li { overflow-wrap: anywhere; }
     </div>
   </section>
 
+  <section id="cloudview" class="stack" style="gap:14px" hidden>
+    <div class="navrow">
+      <button type="button" class="btn" id="cloudBack">← All stars</button>
+      <div class="seg" id="scaleSeg" role="group" aria-label="Gravity scale">
+        <button type="button" data-scale="phot" aria-pressed="true">Photometric log g</button>
+        <button type="button" data-scale="aspcap" aria-pressed="false">ASPCAP log g</button>
+      </div>
+    </div>
+    <div class="panel prose">
+      <h2>Results by Cloud</h2>
+      <p id="cvIntro"></p>
+    </div>
+    <div class="tablebox"><table><thead id="cvHead"></thead><tbody id="cvBody"></tbody></table></div>
+    <p class="muted" style="font-size:0.84rem" id="cvTnote"></p>
+    <div class="grid2">
+      <div class="panel"><h3>Close-binary fraction against [Fe/H]</h3><p class="muted">Gravity bins combined with the weights of the SMC/LMC comparison; the [Fe/H] &gt; −0.6 point is LMC only. Labels: stars per bin.</p><div id="cFeh" class="plot" role="img" aria-label="Binary fraction against metallicity for each Cloud"></div></div>
+      <div class="panel"><h3>Close-binary fraction against log g</h3><p class="muted">[Fe/H] pooled. Dashed: what the Roche limit alone gives for one fixed population, scaled to the Cloud's overall fraction.</p><div id="cLogg" class="plot" role="img" aria-label="Binary fraction against surface gravity for each Cloud"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>LMC: fraction per field</h3><p class="muted">East to the left. Circles: fields started in 2017–2018; squares: late-2020 fields. Size grows with the number of stars.</p><div id="cMapL" class="plot tall" role="img" aria-label="Binary fraction per LMC field on the sky"></div></div>
+      <div class="panel"><h3>SMC: fraction per field</h3><p class="muted">East (toward the LMC and the Bridge) to the left; symbols as for the LMC.</p><div id="cMapS" class="plot tall" role="img" aria-label="Binary fraction per SMC field on the sky"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>LMC: fraction against radius</h3><p class="muted" id="cRingLnote"></p><div id="cRingL" class="plot" role="img" aria-label="Binary fraction against radius in the LMC"></div></div>
+      <div class="panel"><h3>SMC: fraction against radius</h3><p class="muted" id="cRingSnote"></p><div id="cRingS" class="plot" role="img" aria-label="Binary fraction against radius in the SMC"></div></div>
+    </div>
+    <div class="panel">
+      <h3>Orbits of the detections</h3>
+      <p class="muted" id="cOrbNote">Stacked posteriors (each star weighted 1) of the detections with orbits, per Cloud.</p>
+      <p class="muted" id="cOrbLegend" style="font-size:0.84rem;display:flex;flex-wrap:wrap;gap:4px 16px"></p>
+      <div class="grid4">
+        <div id="cOrbP" class="plot" style="min-height:240px" role="img" aria-label="Stacked period posteriors"></div>
+        <div id="cOrbK" class="plot" style="min-height:240px" role="img" aria-label="Stacked semi-amplitude posteriors"></div>
+        <div id="cOrbE" class="plot" style="min-height:240px" role="img" aria-label="Stacked eccentricity posteriors"></div>
+        <div id="cOrbM" class="plot" style="min-height:240px" role="img" aria-label="Stacked minimum companion mass posteriors"></div>
+      </div>
+    </div>
+    <div class="panel prose"><h3>Reading these results</h3><div id="cvNotes" class="prose"></div></div>
+  </section>
+
   <section class="panel notes" aria-label="Notes">
     <h3 style="color:var(--ink)">How to read these orbits</h3>
     <p>The orbit run sampled 2<sup>21</sup> prior draws per star and kept 1,024 posterior draws; this page shows 256 of them. Priors: Raghavan et al. (2010) log-normal periods from the star's Roche-limit period to 10<sup>5</sup> d, mass ratio uniform in 0.1–1, eccentricity Beta(0.867, 3.03). Noise: the star's cell kernel, a time-correlated jitter of amplitude A and correlation time τ, added to the formal errors. The systemic velocity of each draw is fitted to the visits with that covariance.</p>
     <p>Two approximations matter most for weakly constrained orbits: the sampler represents each group's fitted jitter-amplitude weights by a zero-centered log-normal of the fitted width, and it combines the close and wide period priors with equal weight. ESS is the importance-sampling effective sample size; values below about 20 mean a few prior draws dominate the posterior. "Apparently unimodal" means the period draws are concentrated enough to be one solution. Because q ≤ 1 is built into the prior, the minimum companion mass cannot exceed the primary's mass; it is not an independent check.</p>
     <p>Most detected periods and amplitudes (P ≈ 300–2000 d, K ≈ 5–11 km/s) overlap the long-secondary-period variables of luminous red giants; these orbits describe the velocity curves, not the cause of the variation. Gaia RUWE above about 1.4 suggests an astrometric perturbation. MADGICS velocities are shown for comparison; the fits use the pipeline velocities.</p>
-    <p>The 271 are a detection sample, not a complete one: see <a href="#selection">how the sample was made</a>.</p>
+    <p>The stars are a detection sample, not a complete one: see <a href="#selection">how the sample was made</a>. Binary fractions for each Cloud are under <a href="#clouds">results by Cloud</a>.</p>
   </section>
   <footer class="muted" style="font-size:0.82rem">Andres Almeida, University of Virginia. Data: APOGEE DR17 (SDSS-IV), MADGICS velocities (Saydjari et al. 2025), Gaia DR3; orbits with The Joker (Price-Whelan et al. 2017). Preliminary results, not yet published.</footer>
 </div>
@@ -223,7 +268,7 @@ ul.ex li { overflow-wrap: anywhere; }
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  let STARS = [], VIS = {}, ORB = {}, SEL = null, view = [], sortKey = "drv", sortDir = -1, cloud = "all";
+  let STARS = [], VIS = {}, ORB = {}, SEL = null, PC = null, view = [], sortKey = "drv", sortDir = -1, cloud = "all", samp = "all", cscale = "phot";
   const fmt = (x, d) => (x === null || x === undefined || !isFinite(x)) ? "—" : Number(x).toFixed(d);
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const C = () => ({ bg: css("--surface"), ink: css("--ink"), ink2: css("--ink2"), line: css("--line"), LMC: css("--lmc"), SMC: css("--smc"), warn: css("--warn"),
@@ -232,7 +277,7 @@ ul.ex li { overflow-wrap: anywhere; }
   const lb = b => fmt(b, b !== null && b !== undefined && Math.abs(b - 2.3) < 0.1 ? 2 : 1);   // two decimals near the cut
 
   const COLS = [
-    ["n", "#", s => s.n, 0], ["id", "APOGEE ID", s => s.id, "l"], ["cloud", "Cloud", s => s.cloud, "l"],
+    ["n", "#", s => s.n, 0], ["id", "APOGEE ID", s => s.id, "l"], ["cloud", "Cloud", s => s.cloud, "l"], ["sample", "Sample", s => s.sample === "metal-rich" ? "metal-rich" : "comparison", "l"],
     ["teff", "Teff (K)", s => fmt(s.teff, 0)], ["feh", "[Fe/H]", s => fmt(s.feh, 2)],
     ["logg_phot", "log g phot", s => fmt(s.logg_phot, 2)], ["logg_aspcap", "log g ASPCAP", s => fmt(s.logg_aspcap, 2)],
     ["H", "H", s => fmt(s.H, 2)], ["G", "G", s => fmt(s.G, 2)], ["ruwe", "RUWE", s => fmt(s.ruwe, 2)],
@@ -252,7 +297,7 @@ ul.ex li { overflow-wrap: anywhere; }
   }
   function filtered() {
     const q = $("q").value.trim().toUpperCase();
-    return STARS.filter(s => (cloud === "all" || s.cloud === cloud) && (!$("fAmp").checked || s.drv > 9.49) && (!$("fUni").checked || s.unimodal)
+    return STARS.filter(s => (cloud === "all" || s.cloud === cloud) && (samp === "all" || s.sample === samp) && (!$("fAmp").checked || s.drv > 9.49) && (!$("fUni").checked || s.unimodal)
       && (!$("fEss").checked || s.ess < 20) && (!q || s.id.toUpperCase().includes(q) || (s.field || "").toUpperCase().includes(q)));
   }
   function renderTable() {
@@ -315,17 +360,85 @@ ul.ex li { overflow-wrap: anywhere; }
 
   function openStar(id) { if (location.hash.slice(1) !== id) location.hash = id; else route(); }
   function route() {
-    const id = decodeURIComponent(location.hash.slice(1)), isSel = id === "selection";
-    const s = isSel ? null : STARS.find(x => x.id === id);
-    $("listview").hidden = !!s || isSel; $("starview").hidden = !s; $("selview").hidden = !isSel;
-    $("navList").toggleAttribute("aria-current", !s && !isSel); $("navSel").toggleAttribute("aria-current", isSel);
+    const id = decodeURIComponent(location.hash.slice(1)), isSel = id === "selection", isCl = id === "clouds";
+    const s = isSel || isCl ? null : STARS.find(x => x.id === id);
+    $("listview").hidden = !!s || isSel || isCl; $("starview").hidden = !s; $("selview").hidden = !isSel; $("cloudview").hidden = !isCl;
+    $("navList").toggleAttribute("aria-current", !s && !isSel && !isCl); $("navSel").toggleAttribute("aria-current", isSel); $("navClouds").toggleAttribute("aria-current", isCl);
+    if (isCl) $("navClouds").setAttribute("aria-current", "page");
     if ($("navList").hasAttribute("aria-current")) $("navList").setAttribute("aria-current", "page");
     if (isSel) $("navSel").setAttribute("aria-current", "page");
     if (isSel) { renderSel(); window.scrollTo({ top: 0 }); }
+    else if (isCl) { renderClouds(); window.scrollTo({ top: 0 }); }
     else if (s) { renderStar(s); window.scrollTo({ top: 0 }); }
     else { renderTable(); }
   }
 
+
+  // ---------------------------------------------------------------- results by Cloud (Batch 7: each Cloud fitted on its own)
+  const f3 = v => v ? `${fmt(v[0], 3)} <span class="muted">[${fmt(v[1], 3)}–${fmt(v[2], 3)}]</span>` : "—";
+  function renderClouds() {
+    if (!PC) { $("cvIntro").textContent = "The per-Cloud results did not load."; return; }
+    const c = C(), D = PC.scales[cscale], G = ["LMC", "SMC"], T = PC.text || {};
+    $("cvIntro").innerHTML = T.intro || ""; $("cvNotes").innerHTML = (T.notes || []).map(x => `<p>${x}</p>`).join(""); $("cvTnote").innerHTML = T.table || "";
+    const FL = ["< −1.2", "−1.2 to −0.9", "−0.9 to −0.6", "> −0.6"];
+    $("cvHead").innerHTML = `<tr><th class="l">Cloud</th><th>Stars</th><th>Detections</th><th>f, whole Cloud</th>` + FL.map(l => `<th>[Fe/H] ${l}</th>`).join("") + `<th>Early / late fields</th></tr>`;
+    $("cvBody").innerHTML = G.map(g => { const d = D[g], byb = Object.fromEntries(d.feh.map(r => [r.bin, r])), ndet = d.feh.reduce((a, r) => a + r.det, 0);
+      return `<tr style="cursor:default"><td class="l"><span class="dot" style="background:var(--${g.toLowerCase()})"></span>${g}</td><td>${d.n.toLocaleString("en-US")}</td><td>${ndet}</td><td>${f3(d.all)}</td>` +
+        [0, 1, 2, 3].map(b => `<td>${byb[b] && byb[b].f && byb[b].n >= 30 ? f3(byb[b].f) + ` <span class="muted">(${byb[b].n.toLocaleString("en-US")})</span>` : (byb[b] ? `<span class="muted">${byb[b].n} stars</span>` : "—")}</td>`).join("") +
+        `<td>${fmt(d.fg.ratio[0], 2)} <span class="muted">[${fmt(d.fg.ratio[1], 2)}–${fmt(d.fg.ratio[2], 2)}]</span></td></tr>`; }).join("");
+    const legend = { orientation: "h", y: 1.02, yanchor: "bottom", x: 0 }, top = { l: 56, r: 14, t: 40, b: 46 };
+    const errs = (v, i) => ({ type: "data", symmetric: false, array: v.map(x => x[2] - x[0]), arrayminus: v.map(x => x[0] - x[1]), color: c[G[i]] || c.ink2, thickness: 1.2, width: 0 });
+    // [Fe/H]
+    Plotly.react("cFeh", G.map((g, i) => { const rows = D[g].feh.filter(r => r.f && r.n >= 30);
+      return { type: "scatter", mode: "lines+markers", name: g, x: rows.map(r => r.feh + (i ? 0.008 : -0.008)), y: rows.map(r => r.f[0]), error_y: errs(rows.map(r => r.f), i),
+        text: rows.map(r => `${r.n.toLocaleString("en-US")}`), customdata: rows.map(r => `${g}, [Fe/H] ${r.label}: f ${fmt(r.f[0], 3)} [${fmt(r.f[1], 3)}–${fmt(r.f[2], 3)}], ${r.n} stars, ${r.det} detections`),
+        hovertemplate: "%{customdata}<extra></extra>", marker: { size: 8, color: c[g] }, line: { color: c[g], width: 1, dash: "dot" } }; }),
+      baseLayout({ showlegend: true, legend, margin: top, xaxis: ax("[Fe/H] (median of the bin)", { range: [-1.75, -0.3] }), yaxis: ax("close-binary fraction f", { range: [0, 0.32] }),
+        shapes: [-1.2, -0.9, -0.6].map(x => ({ type: "line", x0: x, x1: x, yref: "paper", y0: 0, y1: 1, line: { color: c.line, dash: "dot", width: 1 } })) }), cfg);
+    // log g with the Roche-limit expectation
+    const tr = [];
+    G.forEach((g, i) => { const rows = D[g].logg, xs = rows.map(r => (r.lo + r.hi) / 2 + (i ? 0.012 : -0.012));
+      tr.push({ type: "scatter", mode: "markers", name: g, x: xs, y: rows.map(r => r.f[0]), error_y: errs(rows.map(r => r.f), i), marker: { size: 8, color: c[g] },
+        customdata: rows.map(r => `${g}, log g ${r.lo}–${r.hi}: f ${fmt(r.f[0], 3)} [${fmt(r.f[1], 3)}–${fmt(r.f[2], 3)}], ${r.n} stars; Roche expectation ${fmt(r.expect, 3)}`), hovertemplate: "%{customdata}<extra></extra>" });
+      tr.push({ type: "scatter", mode: "lines", name: `${g}, Roche limit alone`, x: xs, y: rows.map(r => r.expect), line: { color: c[g], dash: "dash", width: 1.2 }, hoverinfo: "skip", showlegend: false }); });
+    Plotly.react("cLogg", tr, baseLayout({ showlegend: true, legend, margin: top, xaxis: ax(`${cscale === "phot" ? "photometric" : "ASPCAP"} log g`, { range: [0.45, 1.55] }), yaxis: ax("close-binary fraction f", { range: [0, 0.32] }) }), cfg);
+    // maps per field
+    for (const [el, g] of [["cMapL", "LMC"], ["cMapS", "SMC"]]) {
+      const fs = PC.fields.filter(x => x.cloud === g && x.scale === cscale);
+      const mk = late => ({ type: "scatter", mode: "markers", name: late ? "late-2020 fields" : "2017–2018 fields", x: fs.filter(x => x.late === late).map(x => x.xi), y: fs.filter(x => x.late === late).map(x => x.eta),
+        customdata: fs.filter(x => x.late === late).map(x => `${x.field}: f ${fmt(x.f[0], 3)} [${fmt(x.f[1], 3)}–${fmt(x.f[2], 3)}], ${x.n} stars, span ${x.span} d, [Fe/H] ${fmt(x.feh, 2)}`),
+        hovertemplate: "%{customdata}<extra></extra>",
+        marker: { symbol: late ? "square" : "circle", size: fs.filter(x => x.late === late).map(x => 9 + Math.sqrt(x.n)), color: fs.filter(x => x.late === late).map(x => x.f[0]), cmin: 0, cmax: 0.3,
+          colorscale: "Viridis", line: { color: c.ink, width: 0.6 }, showscale: late, colorbar: { title: { text: "f", side: "right" }, thickness: 10, len: 0.8, tickfont: { size: 10 } } } });
+      const lg = late => ({ type: "scatter", mode: "markers", x: [null], y: [null], name: late ? "late-2020 fields" : "2017–2018 fields", hoverinfo: "skip",
+        marker: { symbol: late ? "square" : "circle", size: 10, color: c.bg, line: { color: c.ink2, width: 1.2 } } });
+      Plotly.react(el, [Object.assign(mk(false), { showlegend: false }), Object.assign(mk(true), { showlegend: false }), lg(false), lg(true)], baseLayout({ showlegend: true, legend, margin: { l: 56, r: 14, t: 40, b: 46 },
+        xaxis: ax("ξ (deg), east to the left", { autorange: "reversed", zeroline: false }), yaxis: ax("η (deg)", { scaleanchor: "x", scaleratio: 1, zeroline: false }) }), cfg);
+    }
+    // rings
+    for (const [el, g, i] of [["cRingL", "LMC", 0], ["cRingS", "SMC", 1]]) {
+      const rows = D[g].rings, lab = rows.map(r => r.hi === null ? `> ${r.lo}°` : `${r.lo}–${r.hi}°`);
+      Plotly.react(el, [{ type: "scatter", mode: "markers", x: lab, y: rows.map(r => r.f[0]), error_y: errs(rows.map(r => r.f), i), marker: { size: 8, color: c[g] },
+        customdata: rows.map(r => `${g} ${r.hi === null ? "beyond " + r.lo : r.lo + "–" + r.hi}°: f ${fmt(r.f[0], 3)} [${fmt(r.f[1], 3)}–${fmt(r.f[2], 3)}], ${r.n} stars, ${Math.round(100 * r.late)}% in late-2020 fields, median [Fe/H] ${fmt(r.feh, 2)}`),
+        hovertemplate: "%{customdata}<extra></extra>" }],
+        baseLayout({ margin: { l: 56, r: 14, t: 14, b: 46 }, xaxis: ax("projected radius from the center", { type: "category" }), yaxis: ax("close-binary fraction f", { range: [0, 0.36] }),
+          annotations: rows.map((r, k) => ({ x: lab[k], y: 0.33, text: `${Math.round(100 * r.late)}% late<br>[Fe/H] ${fmt(r.feh, 2)}`, showarrow: false, font: { size: 10, color: c.ink2 } })) }), cfg);
+      const sd = D[g].side;
+      $(i ? "cRingSnote" : "cRingLnote").innerHTML = "[Fe/H] and log g pooled; labels: share of stars in late-2020 fields and median [Fe/H]." +
+        (sd ? ` East side ${fmt(sd.east.f[0], 3)} (${sd.east.n} stars), west ${fmt(sd.west.f[0], 3)} (${sd.west.n}); east/west ${fmt(sd.ratio[0], 2)} [${fmt(sd.ratio[1], 2)}–${fmt(sd.ratio[2], 2)}].` : "");
+    }
+    // orbit distributions
+    const O = PC.orbits, E = O.edges, names = ["LMC", "LMC, [Fe/H] > −0.6", "SMC"];
+    const col = n => n.startsWith("LMC") ? c.LMC : c.SMC;
+    $("cOrbLegend").innerHTML = names.filter(n => O[n] && O[n].n).map(n => `<span><span style="display:inline-block;width:22px;border-top:2px ${n.includes("Fe") ? "dashed" : "solid"} ${col(n)};vertical-align:middle;margin-right:6px"></span>${n} (${O[n].n} detections)</span>`).join("");
+    for (const [el, k, title] of [["cOrbP", "P", "log P (d)"], ["cOrbK", "K", "K (km/s)"], ["cOrbE", "e", "eccentricity"], ["cOrbM", "M2min", "M2,min (M☉)"]]) {
+      const ed = E[k], xm = ed.slice(0, -1).map((x, j) => (x + ed[j + 1]) / 2);
+      Plotly.react(el, names.filter(n => O[n] && O[n].n).map(n => ({ type: "scatter", mode: "lines", line: { shape: "hvh", color: col(n), width: n.includes("Fe") ? 1.2 : 1.8, dash: n.includes("Fe") ? "dash" : "solid" },
+        name: `${n} (${O[n].n})`, x: xm, y: O[n][k], hovertemplate: `${n}: %{x}<extra></extra>` })),
+        baseLayout({ showlegend: false, margin: { l: 30, r: 8, t: 14, b: 46 },
+          xaxis: ax(title), yaxis: ax("", { showticklabels: false }) }), cfg);
+    }
+  }
   // ---------------------------------------------------------------- how the sample was made
   const slog = b => Math.sign(b) * Math.log10(1 + Math.abs(b));       // signed log axis for ln B (−4 to 134)
   const YT = [-3, -1, 0, 1, 2.3, 5, 10, 30, 100];
@@ -335,7 +448,8 @@ ul.ex li { overflow-wrap: anywhere; }
       if (!s.sel.includes(sc)) return `${lab} ln B = ${lb(b)}, below the cut`;
       return b > 2.3 ? `${lab} ln B = ${lb(b)} &gt; 2.3` : `${lab} ΔRV<sub>max</sub> = ${fmt(s.drv, 2)} &gt; 9.49 km/s (ln B = ${lb(b)}, below the cut)`; };
     const on = s.sel.map(x => x === "phot" ? "photometric" : "ASPCAP");
-    return `<b>Selected</b> on the ${on.join(" and ")} scale${on.length > 1 ? "s" : ""}: ${part("phot", "photometric")}; ${part("aspcap", "ASPCAP")}. ` +
+    const fit = s.sample === "metal-rich" ? " (metal-rich extension, per-Cloud fit)" : " (comparison sample, Batch 6 fit)";
+    return `<b>Selected</b>${fit} on the ${on.join(" and ")} scale${on.length > 1 ? "s" : ""}: ${part("phot", "photometric")}; ${part("aspcap", "ASPCAP")}. ` +
       `The orbit run used the ${s.scale === "phot" ? "photometric" : "ASPCAP"} cell's jitter. <a href="#selection">How the sample was made</a>`;
   }
   function renderSel() {
@@ -399,11 +513,11 @@ ul.ex li { overflow-wrap: anywhere; }
     $("prev").onclick = () => i > 0 && openStar(list[i - 1].id); $("next").onclick = () => i < list.length - 1 && openStar(list[i + 1].id);
     $("sid").textContent = s.id;
     const det = lnB(s) > 2.3;
-    $("badges").innerHTML = badge(s.cloud, s.cloud.toLowerCase()) + badge(`field ${s.field}`) + (det ? badge("close orbit favored", "ok") : badge("not detected")) +
+    $("badges").innerHTML = badge(s.cloud, s.cloud.toLowerCase()) + (s.sample === "metal-rich" ? badge("metal-rich extension") : "") + badge(`field ${s.field}`) + (det ? badge("close orbit favored", "ok") : badge("not detected")) +
       (s.drv > 9.49 ? badge("ΔRVmax > 9.49 km/s") : "") + (s.unimodal ? badge("apparently unimodal", "ok") : badge("multimodal period")) +
       (s.ess < 20 ? badge(`low ESS (${fmt(s.ess, 1)})`, "warn") : "") + (s.ruwe > 1.4 ? badge(`RUWE ${fmt(s.ruwe, 2)}`, "warn") : "");
     $("selwhy").innerHTML = selWhy(s);
-    const FEH = ["< −1.2", "−1.2 to −0.9", "−0.9 to −0.6"], GB = { lo: "0.5–1", hi: "1–1.5" };
+    const FEH = ["< −1.2", "−1.2 to −0.9", "−0.9 to −0.6", "> −0.6"], GB = { lo: "0.5–1", hi: "1–1.5" };
     $("props").innerHTML = [
       ["Star", [["RA, Dec", `<span class="num">${fmt(s.ra, 4)}, ${fmt(s.dec, 4)}</span>`], ["Teff", `${fmt(s.teff, 0)} K`], ["[Fe/H]", `${fmt(s.feh, 2)} <span class="muted">(bin ${FEH[s.feh_bin]})</span>`],
         ["log g photometric", `${fmt(s.logg_phot, 2)}${s.gbin_phot ? ` <span class="muted">(bin ${GB[s.gbin_phot]})</span>` : ""}`],
@@ -478,6 +592,9 @@ ul.ex li { overflow-wrap: anywhere; }
   $("q").addEventListener("input", renderTable);
   $("back").addEventListener("click", () => { location.hash = ""; route(); });
   $("selBack").addEventListener("click", () => { location.hash = ""; route(); });
+  $("cloudBack").addEventListener("click", () => { location.hash = ""; route(); });
+  $("sampSeg").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { samp = b.dataset.samp; $("sampSeg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); renderTable(); }));
+  $("scaleSeg").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { cscale = b.dataset.scale; $("scaleSeg").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); renderClouds(); }));
   window.addEventListener("hashchange", route);
   const rerender = () => { if (!STARS.length) return; route(); };
   try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rerender); } catch (e) { }
@@ -485,18 +602,18 @@ ul.ex li { overflow-wrap: anywhere; }
 
   // Data: fetched beside the page when it is served (the published link); when the file is opened from disk (file://),
   // browsers refuse fetch(), so the same data is read from data/joker_data.js through a script tag instead.
-  const viaFetch = () => Promise.all(["data/stars.json", "data/visits.json", "data/orbits.json", "data/selection.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
-    .then(([stars, visits, orbits, selection]) => ({ stars, visits, orbits, selection }));
+  const viaFetch = () => Promise.all(["data/stars.json", "data/visits.json", "data/orbits.json", "data/selection.json", "data/percloud.json"].map(u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); })))
+    .then(([stars, visits, orbits, selection, percloud]) => ({ stars, visits, orbits, selection, percloud }));
   const viaScript = () => new Promise((res, rej) => {
     if (window.JOKER_DATA) return res(window.JOKER_DATA);
     const el = document.createElement("script"); el.src = "data/joker_data.js";
     el.onload = () => window.JOKER_DATA ? res(window.JOKER_DATA) : rej(new Error("data/joker_data.js is empty"));
     el.onerror = () => rej(new Error("data/joker_data.js not found next to the page")); document.head.appendChild(el); });
   (location.protocol === "file:" ? viaScript() : viaFetch().catch(viaScript))
-    .then(({ stars, visits, orbits, selection }) => {
-      STARS = stars; VIS = visits; ORB = orbits; SEL = selection;
+    .then(({ stars, visits, orbits, selection, percloud }) => {
+      STARS = stars; VIS = visits; ORB = orbits; SEL = selection; PC = percloud || null;
       const n = g => STARS.filter(x => x.cloud === g).length, det = STARS.filter(x => lnB(x) > 2.3).length;
-      $("stats").innerHTML = `<span><b>${n("LMC")}</b> LMC</span><span><b>${n("SMC")}</b> SMC</span><span><b>${det}</b> with ln B<sub>close</sub> &gt; 2.3</span>` +
+      $("stats").innerHTML = `<span><b>${n("LMC")}</b> LMC</span><span><b>${n("SMC")}</b> SMC</span><span><b>${STARS.filter(x => x.sample === "metal-rich").length}</b> metal-rich</span><span><b>${det}</b> with ln B<sub>close</sub> &gt; 2.3</span>` +
         `<span><b>${STARS.filter(x => x.drv > 9.49).length}</b> with ΔRV<sub>max</sub> &gt; 9.49 km/s</span><span><b>${STARS.filter(x => x.unimodal).length}</b> apparently unimodal</span>` +
         `<span><b>${STARS.filter(x => x.ess < 20).length}</b> with ESS &lt; 20</span>`;
       buildHead(); route();
